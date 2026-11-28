@@ -1,0 +1,27 @@
+node_modules/
+dist/
+build/
+.wrangler/
+coverage/
+*.log
+.DS_Store
+
+# secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# tauri / rust
+target/
+apps/desktop/src-tauri/gen/
+
+# local sqlite files
+*.db
+*.db-journal
+
+# source archives
+OPEN_LAUNCHER_PROMPT.md
+open-launcher-branding.zip

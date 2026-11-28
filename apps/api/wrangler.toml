@@ -1,0 +1,10 @@
+name = "open-launcher-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-20"
+
+# Secrets (TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, JWT_SECRET, GITHUB_CLIENT_ID,
+# GITHUB_CLIENT_SECRET, GITHUB_API_TOKEN) come from .dev.vars locally and from
+# `wrangler secret put <NAME>` in production. Never put them in this file.
+
+[vars]
+ALLOWED_ORIGINS = "tauri://localhost,http://tauri.localhost,https://tauri.localhost,http://localhost:1420"

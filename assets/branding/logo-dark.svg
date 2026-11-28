@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="480" viewBox="0 0 1240 480">
+<rect width="1240" height="480" fill="#0B0D12"/>
+<g transform="translate(90,100) scale(0.7)">
+<rect width="400" height="400" rx="88" fill="#12151C"/>
+<path d="M314 181.5 A118 118 0 1 1 230.5 98" fill="none" stroke="#2EE6A8" stroke-width="40" stroke-linecap="round"/>
+<polygon points="174,162 174,262 260,212" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="18" stroke-linejoin="round"/>
+<circle cx="318" cy="94" r="22" fill="#2EE6A8"/>
+</g>
+<g font-family="Space Grotesk, DejaVu Sans, sans-serif">
+<text x="420" y="262" font-size="92" font-weight="700" letter-spacing="-2" transform="skewX(-10) translate(46,0)"><tspan fill="#2EE6A8">Open</tspan><tspan fill="#FFFFFF">Launcher</tspan></text>
+<text x="426" y="318" font-size="20" font-weight="500" letter-spacing="6" fill="#A9B1C2">FREE &amp; OPEN SOURCE GAME LAUNCHER</text>
+</g>
+</svg>

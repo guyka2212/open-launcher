@@ -15,7 +15,8 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "deploy:api": "pnpm --filter @open-launcher/api deploy:vercel"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

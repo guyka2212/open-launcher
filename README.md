@@ -103,6 +103,12 @@ Project environment variables (Production):
 | `ALLOWED_ORIGINS` | `tauri://localhost,http://tauri.localhost,https://tauri.localhost` |
 | `ENABLE_EXPERIMENTAL_COREPACK` | `1` (so Vercel uses the pnpm version from `package.json`) |
 
+Deploy from your machine (after `npx vercel login` and `npx vercel link` in `apps/api`):
+
+```powershell
+pnpm deploy:api
+```
+
 Add `<PUBLIC_API_URL>/v1/auth/github/callback` as a Redirect URI on the GitHub OAuth App. Run migrations against the production database with `TURSO_DATABASE_URL=... TURSO_AUTH_TOKEN=... pnpm db:migrate`.
 
 ### Installers (GitHub Releases)

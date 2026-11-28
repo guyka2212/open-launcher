@@ -8,7 +8,8 @@
     "deploy": "wrangler deploy",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "build:vercel": "node scripts/build-vercel.mjs"
+    "build:vercel": "node scripts/build-vercel.mjs",
+    "deploy:vercel": "node scripts/build-vercel.mjs && npx -y vercel@latest deploy --prebuilt --prod --yes"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

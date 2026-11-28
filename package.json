@@ -6,6 +6,8 @@
   "type": "module",
   "scripts": {
     "dev:api": "pnpm --filter @open-launcher/api dev",
+    "dev:web": "pnpm --filter @open-launcher/desktop dev",
+    "app": "pnpm --filter @open-launcher/desktop app",
     "db:generate": "pnpm --filter @open-launcher/db generate",
     "db:migrate": "pnpm --filter @open-launcher/db migrate",
     "db:seed": "pnpm --filter @open-launcher/db seed",

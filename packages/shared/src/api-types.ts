@@ -1,0 +1,178 @@
+import { z } from "zod";
+import type { AgeRating, ArchiveType, Platform } from "./constants";
+import { PLATFORMS } from "./constants";
+import type { ReviewLabel } from "./rating";
+
+export interface ReviewSummary {
+  positive: number;
+  total: number;
+  /** 0-100, null when there are no reviews. */
+  percent: number | null;
+  label: ReviewLabel;
+}
+
+export interface GameCard {
+  id: string;
+  slug: string;
+  title: string;
+  shortDescription: string;
+  coverUrl: string | null;
+  headerUrl: string | null;
+  tags: string[];
+  platforms: Platform[];
+  releaseAt: number | null;
+  isUpcoming: boolean;
+  reviews: ReviewSummary;
+  downloadCount: number;
+  wishlistCount: number;
+}
+
+export interface TagWithCount {
+  slug: string;
+  name: string;
+  count: number;
+}
+
+export interface StoreHome {
+  featured: GameCard[];
+  newReleases: GameCard[];
+  comingSoon: GameCard[];
+  popularThisWeek: GameCard[];
+  topRated: GameCard[];
+  tags: TagWithCount[];
+}
+
+export interface Page<T> {
+  items: T[];
+  nextCursor: string | null;
+  total?: number;
+}
+
+export interface DeveloperSummary {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+}
+
+export interface MediaItem {
+  id: string;
+  type: "cover" | "header" | "screenshot" | "trailer";
+  url: string;
+  width: number | null;
+  height: number | null;
+}
+
+export interface SysReqView {
+  min: Record<"os" | "cpu" | "ram" | "gpu" | "storage", string>;
+  rec: Record<"os" | "cpu" | "ram" | "gpu" | "storage", string>;
+}
+
+export interface GameDetail extends GameCard {
+  descriptionMd: string;
+  genre: string | null;
+  ageRating: AgeRating;
+  status: "draft" | "published" | "unlisted";
+  languages: string[];
+  sysReq: SysReqView | null;
+  links: { website: string | null; discord: string | null; source: string | null };
+  trailerYoutubeId: string | null;
+  media: MediaItem[];
+  tagsDetailed: { slug: string; name: string }[];
+  developer: DeveloperSummary;
+  followerCount: number;
+  currentVersion: {
+    id: string;
+    version: string;
+    createdAt: number;
+    /** Which OSes have a build, and how big it is. Download URLs are never included here. */
+    builds: { os: Platform; sizeBytes: number }[];
+  } | null;
+  /** Present when the request is signed in. */
+  viewer?: { inLibrary: boolean; wishlisted: boolean; following: boolean; isOwner: boolean };
+}
+
+export interface ReviewView {
+  id: string;
+  isPositive: boolean;
+  body: string;
+  playtimeAtReview: number;
+  helpfulCount: number;
+  unhelpfulCount: number;
+  createdAt: number;
+  updatedAt: number;
+  author: DeveloperSummary;
+  reply: { body: string; createdAt: number; author: DeveloperSummary } | null;
+}
+
+export interface NewsView {
+  id: string;
+  title: string;
+  bodyMd: string;
+  createdAt: number;
+  author: DeveloperSummary;
+}
+
+export interface VersionView {
+  id: string;
+  version: string;
+  patchNotesMd: string;
+  createdAt: number;
+  platforms: Platform[];
+}
+
+export interface DeveloperPage extends DeveloperSummary {
+  bio: string;
+  followerCount: number;
+  games: GameCard[];
+  viewer?: { following: boolean };
+}
+
+export interface SuggestItem {
+  id: string;
+  slug: string;
+  title: string;
+  coverUrl: string | null;
+  isUpcoming: boolean;
+}
+
+export interface DownloadInfo {
+  gameId: string;
+  versionId: string;
+  version: string;
+  os: Platform;
+  fileName: string;
+  sizeBytes: number;
+  url: string;
+  sha256: string | null;
+  archiveType: ArchiveType;
+  launchExecutable: string | null;
+}
+
+// ---------- query schemas ----------
+export const SEARCH_SORTS = ["relevance", "newest", "downloads", "rating", "release_date"] as const;
+export type SearchSort = (typeof SEARCH_SORTS)[number];
+
+const csv = z
+  .union([z.string(), z.array(z.string())])
+  .transform((v) => (Array.isArray(v) ? v : v.split(",")).map((s) => s.trim()).filter(Boolean))
+  .pipe(z.array(z.string().max(40)).max(20));
+
+export const gameSearchQuery = z.object({
+  q: z.string().trim().max(100).optional(),
+  tags: csv.optional(),
+  platform: z.enum(PLATFORMS).optional(),
+  release: z.enum(["released", "upcoming"]).optional(),
+  minRating: z.coerce.number().int().min(0).max(100).optional(),
+  sort: z.enum(SEARCH_SORTS).default("relevance"),
+  cursor: z.string().regex(/^\d{1,6}$/).optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(24),
+});
+export type GameSearchQuery = z.input<typeof gameSearchQuery>;
+
+export const reviewListQuery = z.object({
+  sort: z.enum(["helpful", "recent"]).default("helpful"),
+  filter: z.enum(["all", "positive", "negative"]).default("all"),
+  cursor: z.string().regex(/^\d{1,6}$/).optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+});

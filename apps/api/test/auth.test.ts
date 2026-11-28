@@ -3,7 +3,7 @@ import { eq } from "@open-launcher/db/orm";
 import { users } from "@open-launcher/db";
 import { TOKEN_TTL } from "@open-launcher/shared";
 import { pkceS256, randomToken } from "../src/lib/crypto";
-import { bearer, login, setup, type TestCtx } from "./helpers";
+import { TEST_ENV, bearer, login, setup, type TestCtx } from "./helpers";
 
 let t: TestCtx;
 beforeEach(async () => {
@@ -81,6 +81,24 @@ describe("GitHub login (desktop loopback + PKCE)", () => {
     expect(back.origin).toBe("http://127.0.0.1:50000");
     expect(back.searchParams.get("error")).toBe("github_error");
     expect(back.searchParams.get("code")).toBeNull();
+  });
+});
+
+describe("unconfigured GitHub app", () => {
+  it("shows a clear setup message instead of sending users to GitHub", async () => {
+    const challenge = await pkceS256(randomToken(48));
+    const res = await t.app.request(
+      `/v1/auth/github/start?code_challenge=${challenge}&redirect_port=50000`,
+      { headers: { "cf-connecting-ip": "192.0.2.9" } },
+      { ...TEST_ENV, GITHUB_CLIENT_ID: "replace-me" },
+    );
+    // First request on this fresh app, so the placeholder env is the one it uses.
+    expect(res.status).toBe(503);
+    expect(await res.text()).toContain("GitHub sign-in is not set up");
+    const { githubConfigured } = await import("../src/routes/auth");
+    expect(githubConfigured("replace-me", "x")).toBe(false);
+    expect(githubConfigured("Ov23liAbc", " REPLACE-ME ")).toBe(false);
+    expect(githubConfigured("Ov23liAbc", "0123456789abcdef")).toBe(true);
   });
 });
 

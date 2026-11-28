@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+
+/* Brand tokens. Dark is the default; light comes with the settings phase. */
+@theme {
+  --color-bg: #0b0d12;
+  --color-surface: #12151c;
+  --color-surface-2: #1a1e27;
+  --color-surface-3: #232836;
+  --color-line: #2a3040;
+  --color-accent: #2ee6a8;
+  --color-accent-strong: #25c991;
+  --color-accent-ink: #052419;
+  --color-text: #ffffff;
+  --color-muted: #a9b1c2;
+  --color-faint: #6b7385;
+  --color-positive: #5ec8f2;
+  --color-mixed: #c9a54a;
+  --color-negative: #e2665a;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-accent) 40%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  /* Selectable text where it makes sense */
+  .prose-game,
+  input,
+  textarea {
+    user-select: text;
+  }
+}
+
+@layer components {
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-surface-3) transparent;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Sanitised markdown from creators */
+.prose-game {
+  color: var(--color-muted);
+  line-height: 1.7;
+}
+.prose-game h1,
+.prose-game h2,
+.prose-game h3 {
+  color: var(--color-text);
+  margin: 1.4em 0 0.5em;
+  font-weight: 600;
+}
+.prose-game h1 { font-size: 1.5rem; }
+.prose-game h2 { font-size: 1.25rem; }
+.prose-game h3 { font-size: 1.05rem; }
+.prose-game p { margin: 0.7em 0; }
+.prose-game ul { list-style: disc; padding-inline-start: 1.4em; margin: 0.6em 0; }
+.prose-game ol { list-style: decimal; padding-inline-start: 1.4em; margin: 0.6em 0; }
+.prose-game a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 2px; }
+.prose-game code { background: var(--color-surface-2); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+.prose-game pre { background: var(--color-surface-2); padding: 0.8em 1em; border-radius: 8px; overflow-x: auto; }
+.prose-game blockquote { border-inline-start: 3px solid var(--color-line); padding-inline-start: 1em; color: var(--color-faint); }
+.prose-game img { max-width: 100%; border-radius: 8px; }
+.prose-game table { border-collapse: collapse; }
+.prose-game td, .prose-game th { border: 1px solid var(--color-line); padding: 0.3em 0.6em; }
+.prose-game strong { color: var(--color-text); }

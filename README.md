@@ -4,7 +4,7 @@
 
 <p align="center">A free, open-source game launcher and store. Anyone can publish a game from a GitHub release, and anyone can play it for free.</p>
 
-> Work in progress. Phase 1 (monorepo, database, API with GitHub login) is done. See [PLAN.md](PLAN.md) for the roadmap.
+> Work in progress. Phases 1-2 are done: database, API with GitHub login, and the desktop store (home, search with filters, game pages, developer pages). See [PLAN.md](PLAN.md) for the roadmap.
 
 ## Repository layout
 
@@ -59,12 +59,26 @@ Put the Client ID and a generated Client Secret in `apps/api/.dev.vars`.
 pnpm dev:api       # http://127.0.0.1:8787/v1/health
 ```
 
+### Run the desktop app
+
+Requires the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) (on Windows: WebView2, which ships with Windows 11, and the MSVC build tools).
+
+```powershell
+pnpm dev:api       # terminal 1: the API
+pnpm app           # terminal 2: builds and opens the desktop app
+```
+
+`pnpm dev:web` runs only the UI at http://localhost:1420 in a browser (sign-in is disabled there; it needs the desktop app).
+
+The API URL is set at build time: `VITE_API_URL` for the UI (see `apps/desktop/.env.example`) and `OPEN_LAUNCHER_API_URL` for the Rust side. Both default to `http://127.0.0.1:8787`.
+
 ### Checks
 
 ```powershell
 pnpm typecheck
 pnpm lint
 pnpm test
+cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
 ```
 
 ## How sign-in works

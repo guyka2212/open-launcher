@@ -17,7 +17,11 @@ const CODE_TTL_MS = 2 * 60_000;
 
 export const ANDROID_REDIRECT = "openlauncher://auth";
 
-const callbackUrl = (publicUrl: string) => `${publicUrl.replace(/\/$/, "")}/v1/auth/github/callback`;
+const PLACEHOLDERS = new Set(["", "replace-me", "changeme", "your-client-id"]);
+export const githubConfigured = (id: string, secret: string) =>
+  !PLACEHOLDERS.has(id.trim().toLowerCase()) && !PLACEHOLDERS.has(secret.trim().toLowerCase());
+
+const callbackUrl =(publicUrl: string) => `${publicUrl.replace(/\/$/, "")}/v1/auth/github/callback`;
 
 function appRedirect(port: number | null, app: string | null, params: Record<string, string>): string {
   const base = port ? `http://127.0.0.1:${port}/callback` : ANDROID_REDIRECT;
@@ -40,6 +44,15 @@ export const authRoutes = new Hono<AppEnv>()
   .get("/github/start", rateLimit(RATE_LIMITS.login), validate("query", authStartQuery), async (c) => {
     const q = c.req.valid("query");
     const env = c.get("env");
+    if (!githubConfigured(env.GITHUB_CLIENT_ID, env.GITHUB_CLIENT_SECRET)) {
+      // GitHub answers an unknown client_id with a bare 404 page; say what is actually wrong.
+      return c.html(
+        errorPage(
+          "GitHub sign-in is not set up on this server yet. Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET from your GitHub OAuth App to apps/api/.dev.vars, then restart the API.",
+        ),
+        503,
+      );
+    }
     const state = randomToken(24);
     await c.get("db").insert(oauthStates).values({
       state,

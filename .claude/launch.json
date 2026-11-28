@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@open-launcher/api", "dev"],
+      "port": 8787
+    },
+    {
+      "name": "desktop-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@open-launcher/desktop", "dev"],
+      "port": 1420
+    }
+  ]
+}

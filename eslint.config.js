@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/node_modules/**", "**/.wrangler/**", "**/target/**", "**/migrations/**"] },
+  { ignores: ["apps/desktop/src-tauri/**", "**/dist/**", "**/node_modules/**", "**/.wrangler/**", "**/target/**", "**/migrations/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

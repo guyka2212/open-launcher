@@ -6,6 +6,7 @@ import { envSchema, type AppEnv, type Deps } from "./env";
 import { ApiError } from "./lib/errors";
 import { authRoutes } from "./routes/auth";
 import { meRoutes } from "./routes/me";
+import { storeRoutes } from "./routes/store";
 
 export function createApp(deps: Deps) {
   const app = new Hono<AppEnv>();
@@ -61,7 +62,8 @@ export function createApp(deps: Deps) {
       return c.json({ ok: true, time: c.get("deps").now() });
     })
     .route("/auth", authRoutes)
-    .route("/me", meRoutes);
+    .route("/me", meRoutes)
+    .route("/", storeRoutes);
 
   app.route("/v1", v1);
   return app;

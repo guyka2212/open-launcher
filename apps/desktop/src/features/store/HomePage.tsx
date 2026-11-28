@@ -2,13 +2,18 @@ import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { FeaturedCarousel } from "../../components/FeaturedCarousel";
 import { GameRow } from "../../components/GameRow";
-import { ErrorState, SectionTitle } from "../../components/ui";
+import { Gamepad2 } from "lucide-react";
+import { EmptyState, ErrorState, SectionTitle } from "../../components/ui";
 import { useStoreHome } from "../../lib/queries";
 
 export function HomePage() {
   const { t } = useTranslation();
   const { data, isLoading, error, refetch } = useStoreHome();
   if (error) return <ErrorState error={error} onRetry={() => void refetch()} />;
+  const empty =
+    data &&
+    [data.featured, data.newReleases, data.comingSoon, data.popularThisWeek, data.topRated].every((s) => s.length === 0);
+  if (empty) return <EmptyState icon={<Gamepad2 className="size-12" />} title={t("store.emptyTitle")} body={t("store.emptyBody")} />;
 
   const seeAll = (qs: string) => (
     <Link to={`/store/browse?${qs}`} className="text-sm text-muted hover:text-accent">{t("store.seeAll")}</Link>

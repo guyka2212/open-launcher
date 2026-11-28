@@ -8,6 +8,12 @@
       "port": 8787
     },
     {
+      "name": "website",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "serve@14.2.4", "apps/website", "-l", "4173", "--no-clipboard"],
+      "port": 4173
+    },
+    {
       "name": "desktop-web",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@open-launcher/desktop", "dev"],

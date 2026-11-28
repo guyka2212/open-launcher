@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Open Launcher: free, open-source game launcher</title>
+    <meta name="description" content="Open Launcher is a free, open-source game launcher and store. Publish your game from a GitHub release; play everyone's games for free." />
+    <meta name="theme-color" content="#0B0D12" />
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+    <meta property="og:title" content="Open Launcher" />
+    <meta property="og:description" content="A free, open-source game launcher and store. Publish from GitHub Releases, play for free." />
+    <meta property="og:image" content="assets/shot-store.png" />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="#top" aria-label="Open Launcher home">
+          <img src="assets/icon.svg" alt="" width="32" height="32" />
+          <span>Open Launcher</span>
+        </a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="#features">Features</a>
+          <a href="#creators">For creators</a>
+          <a href="#download">Download</a>
+          <a class="repo-link" href="https://github.com/guyka2212/open-launcher" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="wrap hero-inner">
+          <p class="eyebrow"><span class="pill">Early preview</span> <span id="hero-version">Free and open source</span></p>
+          <h1>Every game here is <span class="accent">free</span>.<br />Anyone can publish one.</h1>
+          <p class="lead">
+            Open Launcher is a game launcher and store for indie games. Creators publish straight from a GitHub release.
+            Players browse, download and play, all for free. MIT licensed.
+          </p>
+          <div class="cta">
+            <a class="btn btn-primary" id="hero-download" href="https://github.com/guyka2212/open-launcher/releases/latest">
+              <svg class="i"><use href="assets/icons.svg#i-download" /></svg>
+              <span id="hero-download-label">Download for your computer</span>
+            </a>
+            <a class="btn btn-ghost" href="#download">Other platforms</a>
+          </div>
+          <p class="fine" id="hero-fine">Windows, macOS and Linux. Android app on the roadmap.</p>
+        </div>
+        <div class="wrap">
+          <figure class="shot">
+            <img src="assets/shot-store.png" alt="The Open Launcher store showing a featured game and a row of new releases" width="1440" height="900" />
+          </figure>
+        </div>
+      </section>
+
+      <section id="features" class="section">
+        <div class="wrap">
+          <h2>Built like the launchers you know. Open like it should be.</h2>
+          <div class="grid">
+            <article class="card">
+              <svg class="i"><use href="assets/icons.svg#i-gamepad-2" /></svg>
+              <h3>A real store</h3>
+              <p>Featured games, new releases, coming soon with live countdowns, top rated, tags and instant search.</p>
+              <span class="tag ok">Available now</span>
+            </article>
+            <article class="card">
+              <svg class="i"><use href="assets/icons.svg#i-git-branch" /></svg>
+              <h3>Publish from GitHub</h3>
+              <p>Paste a release link. Open Launcher reads the assets and matches each file to Windows, macOS, Linux or Android.</p>
+              <span class="tag">Next update</span>
+            </article>
+            <article class="card">
+              <svg class="i"><use href="assets/icons.svg#i-library" /></svg>
+              <h3>Library and collections</h3>
+              <p>Your games in one place, sorted your way, with collections you can keep private or share.</p>
+              <span class="tag">Coming soon</span>
+            </article>
+            <article class="card">
+              <svg class="i"><use href="assets/icons.svg#i-shield-check" /></svg>
+              <h3>Verified downloads</h3>
+              <p>Pause and resume downloads, check SHA-256 checksums, and extract archives automatically.</p>
+              <span class="tag">Coming soon</span>
+            </article>
+            <article class="card">
+              <svg class="i"><use href="assets/icons.svg#i-clock" /></svg>
+              <h3>Playtime and Play button</h3>
+              <p>Launch with one click. Playtime is tracked on your machine, works offline, and syncs when you're back online.</p>
+              <span class="tag">Coming soon</span>
+            </article>
+            <article class="card">
+              <svg class="i"><use href="assets/icons.svg#i-users" /></svg>
+              <h3>Friends and reviews</h3>
+              <p>Profiles, friends, what they're playing, thumbs-up reviews, wishlists and an activity feed.</p>
+              <span class="tag">Coming soon</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section split">
+        <div class="wrap split-inner">
+          <div>
+            <h2>Game pages players actually read</h2>
+            <p class="lead">
+              Trailer and screenshot gallery, review summary, system requirements, patch notes, developer news and
+              games that are similar. Descriptions are Markdown, cleaned up so nobody can slip in scripts.
+            </p>
+            <ul class="checks">
+              <li><svg class="i"><use href="assets/icons.svg#i-check" /></svg>Sign in with GitHub. Tokens stay in your OS keychain.</li>
+              <li><svg class="i"><use href="assets/icons.svg#i-check" /></svg>Unreleased games stay locked: the server won't hand out the download early.</li>
+              <li><svg class="i"><use href="assets/icons.svg#i-check" /></svg>No ads, no tracking.</li>
+            </ul>
+          </div>
+          <figure class="shot small">
+            <img src="assets/shot-game.png" alt="A game page with screenshots, review summary and tags" loading="lazy" width="1440" height="900" />
+          </figure>
+        </div>
+      </section>
+
+      <section id="creators" class="section">
+        <div class="wrap">
+          <h2>Publishing takes one link</h2>
+          <ol class="steps">
+            <li>
+              <span class="num">1</span>
+              <h3>Make a GitHub release</h3>
+              <p>Attach your builds with clear names, like <code>mygame-windows.zip</code>, <code>mygame.AppImage</code> or <code>mygame-macos.zip</code>.</p>
+            </li>
+            <li>
+              <span class="num">2</span>
+              <h3>Paste the link</h3>
+              <p>Use a tagged release or <code>/releases/latest</code>. Check which file goes with which OS, and choose the file to launch.</p>
+            </li>
+            <li>
+              <span class="num">3</span>
+              <h3>Set a release date</h3>
+              <p>Go live right away, or open a Coming Soon page with a countdown and wishlists. Wishlisters get a notification at launch.</p>
+            </li>
+          </ol>
+          <p class="fine">Publishing opens in the next update. Release files on GitHub are public, so keep a release as a draft until launch day if the build is secret.</p>
+        </div>
+      </section>
+
+      <section id="download" class="section download">
+        <div class="wrap">
+          <h2>Download Open Launcher</h2>
+          <p class="lead" id="release-line">Installers are built automatically for every release.</p>
+          <div class="dl-grid">
+            <article class="dl" data-os="windows">
+              <svg class="i"><use href="assets/icons.svg#i-monitor" /></svg>
+              <h3>Windows</h3>
+              <p class="muted">Windows 10 and 11, 64-bit</p>
+              <div class="dl-links" data-links></div>
+            </article>
+            <article class="dl" data-os="macos">
+              <svg class="i"><use href="assets/icons.svg#i-command" /></svg>
+              <h3>macOS</h3>
+              <p class="muted">Apple Silicon and Intel</p>
+              <div class="dl-links" data-links></div>
+            </article>
+            <article class="dl" data-os="linux">
+              <svg class="i"><use href="assets/icons.svg#i-terminal" /></svg>
+              <h3>Linux</h3>
+              <p class="muted">AppImage, .deb and .rpm</p>
+              <div class="dl-links" data-links></div>
+            </article>
+            <article class="dl soon">
+              <svg class="i"><use href="assets/icons.svg#i-smartphone" /></svg>
+              <h3>Android</h3>
+              <p class="muted">Companion app: store, library and remote install</p>
+              <div class="dl-links"><span class="tag">On the roadmap</span></div>
+            </article>
+          </div>
+          <details class="notes">
+            <summary>First launch shows a security warning?</summary>
+            <p>
+              The preview builds aren't code-signed yet. On <strong>Windows</strong>, click <em>More info</em>, then
+              <em>Run anyway</em>. On <strong>macOS</strong>, right-click the app, choose <em>Open</em>, then confirm. On
+              <strong>Linux</strong>, make the AppImage executable (<code>chmod +x</code>) and run it.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div class="brand small">
+          <img src="assets/icon.svg" alt="" width="24" height="24" />
+          <span>Open Launcher</span>
+        </div>
+        <p class="muted">MIT licensed. Made by the community, for the community.</p>
+        <nav aria-label="Footer">
+          <a href="https://github.com/guyka2212/open-launcher" rel="noopener">Source</a>
+          <a href="https://github.com/guyka2212/open-launcher/releases" rel="noopener">Releases</a>
+          <a href="https://github.com/guyka2212/open-launcher/issues" rel="noopener">Report an issue</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

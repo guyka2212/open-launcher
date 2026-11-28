@@ -15,6 +15,13 @@
       "when": 1795873287553,
       "tag": "0001_games_fts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795877632334,
+      "tag": "0002_preset_tags",
+      "breakpoints": true
     }
   ]
 }

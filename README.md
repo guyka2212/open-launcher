@@ -4,14 +4,19 @@
 
 <p align="center">A free, open-source game launcher and store. Anyone can publish a game from a GitHub release, and anyone can play it for free.</p>
 
+<p align="center"><a href="https://guyka2212.github.io/open-launcher/">Website</a> · <a href="https://github.com/guyka2212/open-launcher/releases/latest">Download</a> · <a href="docs/publishing-guide.md">Publishing guide</a></p>
+
+<p align="center"><img src="apps/website/assets/shot-store.png" alt="Open Launcher store" width="820"></p>
+
 > Work in progress. Phases 1-2 are done: database, API with GitHub login, and the desktop store (home, search with filters, game pages, developer pages). See [PLAN.md](PLAN.md) for the roadmap.
 
 ## Repository layout
 
 | Path | What it is |
 |---|---|
-| `apps/api` | Hono API on Cloudflare Workers. The only thing that talks to Turso. |
-| `apps/desktop` | Tauri 2 desktop + Android app (from Phase 2) |
+| `apps/api` | Hono API, deployed on Vercel (a Cloudflare Workers entry also exists). The only thing that talks to Turso. |
+| `apps/website` | Static website, deployed to GitHub Pages |
+| `apps/desktop` | Tauri 2 desktop app (Android target planned) |
 | `packages/shared` | zod schemas, constants, GitHub-link parsing, shared helpers |
 | `packages/db` | Drizzle schema, SQL migrations (incl. FTS5 search), seed |
 
@@ -80,6 +85,40 @@ pnpm lint
 pnpm test
 cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
 ```
+
+## Deployment
+
+### API on Vercel
+
+The API ships as one bundled Node.js function (`pnpm --filter @open-launcher/api build:vercel`, Vercel Build Output API). The Vercel project uses root directory `apps/api`; `apps/api/vercel.json` sets the install and build commands.
+
+Project environment variables (Production):
+
+| Name | Value |
+|---|---|
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Production Turso database |
+| `JWT_SECRET` | Random string, 32+ characters |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub OAuth App |
+| `PUBLIC_API_URL` | The deployment URL, e.g. `https://open-launcher-api.vercel.app` |
+| `ALLOWED_ORIGINS` | `tauri://localhost,http://tauri.localhost,https://tauri.localhost` |
+| `ENABLE_EXPERIMENTAL_COREPACK` | `1` (so Vercel uses the pnpm version from `package.json`) |
+
+Add `<PUBLIC_API_URL>/v1/auth/github/callback` as a Redirect URI on the GitHub OAuth App. Run migrations against the production database with `TURSO_DATABASE_URL=... TURSO_AUTH_TOKEN=... pnpm db:migrate`.
+
+### Installers (GitHub Releases)
+
+`.github/workflows/release.yml` builds Windows (`.exe`, `.msi`), macOS (universal `.dmg`) and Linux (`.AppImage`, `.deb`, `.rpm`) installers and publishes a release. Set the repository variable `API_URL` (the production API URL), bump `version` in `apps/desktop/src-tauri/tauri.conf.json`, then push a matching tag:
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Builds aren't code-signed yet, so Windows SmartScreen and macOS Gatekeeper warn on first launch.
+
+### Website (GitHub Pages)
+
+`.github/workflows/pages.yml` publishes `apps/website` on every push to `main` that touches it. Its download buttons read the latest GitHub release.
 
 ## How sign-in works
 

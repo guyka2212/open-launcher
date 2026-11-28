@@ -11,6 +11,7 @@
     "generate": "drizzle-kit generate",
     "migrate": "drizzle-kit migrate",
     "seed": "tsx src/seed.ts",
+    "unseed": "tsx src/seed.ts --clear",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

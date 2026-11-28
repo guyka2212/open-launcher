@@ -25,3 +25,6 @@ apps/desktop/src-tauri/gen/
 # source archives
 OPEN_LAUNCHER_PROMPT.md
 open-launcher-branding.zip
+
+# vercel build output / local link
+.vercel/

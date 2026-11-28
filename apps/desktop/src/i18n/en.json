@@ -22,6 +22,8 @@
     "browseByTag": "Browse by tag",
     "seeAll": "See all",
     "noResults": "No games match these filters.",
+    "emptyTitle": "No games yet",
+    "emptyBody": "Games that creators publish will show up here.",
     "results_one": "{{count}} result",
     "results_other": "{{count}} results",
     "loadMore": "Load more",

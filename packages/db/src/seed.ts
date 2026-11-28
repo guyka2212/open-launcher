@@ -83,6 +83,12 @@ async function wipe() {
   await db.delete(s.wishlists).where(like(s.wishlists.gameId, seed));
   await db.delete(s.followsGames).where(like(s.followsGames.gameId, seed));
   await db.delete(s.newsPosts).where(like(s.newsPosts.id, seed));
+  // Rows real users may have created against demo games while trying the app.
+  await db.delete(s.collectionGames).where(like(s.collectionGames.gameId, seed));
+  await db.delete(s.profileShowcase).where(like(s.profileShowcase.gameId, seed));
+  await db.delete(s.playSessions).where(like(s.playSessions.gameId, seed));
+  await db.delete(s.remoteInstalls).where(like(s.remoteInstalls.gameId, seed));
+  await db.delete(s.notifications).where(or(like(s.notifications.gameId, seed), like(s.notifications.actorId, seed)));
   await db.delete(s.gameTags).where(like(s.gameTags.gameId, seed));
   await db.delete(s.gameMedia).where(like(s.gameMedia.gameId, seed));
   await db.update(s.games).set({ currentVersionId: null }).where(like(s.games.id, seed));
@@ -95,6 +101,14 @@ async function wipe() {
 }
 
 async function main() {
+  if (process.argv.includes("--clear")) {
+    console.log("Removing demo data from", env.url.replace(/\/\/.*@/, "//"));
+    await wipe();
+    const [{ n }] = (await db.select({ n: sql<number>`count(*)` }).from(s.games).where(like(s.games.id, "seed_%"))) as [{ n: number }];
+    const [{ total }] = (await db.select({ total: sql<number>`count(*)` }).from(s.games)) as [{ total: number }];
+    console.log(`Done. demo games left=${n}, games in store=${total}`);
+    return;
+  }
   console.log("Seeding", env.url.replace(/\/\/.*@/, "//"));
   await wipe();
 

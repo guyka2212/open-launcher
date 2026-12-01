@@ -7,6 +7,8 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createApp } from "../src/app";
 import type { GithubOAuth, GithubProfile } from "../src/lib/github-oauth";
+import type { GithubRelease, GithubReleases } from "../src/lib/github-releases";
+import { ApiError } from "../src/lib/errors";
 import { pkceS256, randomToken } from "../src/lib/crypto";
 
 export const TEST_ENV = {
@@ -24,6 +26,8 @@ export interface TestCtx {
   client: Client;
   clock: { now: number };
   github: { profile: GithubProfile; failExchange: boolean };
+  /** Fake GitHub releases, keyed "owner/repo@tag" (or "owner/repo@latest"). */
+  releases: Map<string, GithubRelease>;
   request: (path: string, init?: RequestInit & { ip?: string }) => Promise<Response>;
 }
 
@@ -49,14 +53,23 @@ export async function setup(): Promise<TestCtx> {
     getProfile: async () => github.profile,
   };
 
-  const app = createApp({ db: () => db, github: fakeGithub, now: () => clock.now });
+  const releases = new Map<string, GithubRelease>();
+  const fakeReleases: GithubReleases = {
+    getRelease: async ({ owner, repo, tag }) => {
+      const r = releases.get(`${owner}/${repo}@${tag ?? "latest"}`);
+      if (!r) throw new ApiError(404, "release_not_found", "Release not found");
+      return r;
+    },
+  };
+
+  const app = createApp({ db: () => db, github: fakeGithub, releases: fakeReleases, now: () => clock.now });
   const request = (path: string, init: RequestInit & { ip?: string } = {}) => {
     const headers = new Headers(init.headers);
     headers.set("cf-connecting-ip", init.ip ?? "203.0.113.1");
     if (init.body && !headers.has("content-type")) headers.set("content-type", "application/json");
     return Promise.resolve(app.request(path, { ...init, headers }, TEST_ENV));
   };
-  return { app, db, client, clock, github, request };
+  return { app, db, client, clock, github, releases, request };
 }
 
 /** Runs the whole desktop login flow and returns the token pair. */

@@ -42,24 +42,38 @@ export function buildQuery(query: RequestOptions["query"]): string {
 export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
-  if (opts.auth !== false) {
+  return send<T>(`${path}${buildQuery(opts.query)}`, {
+    method: opts.method ?? "GET",
+    headers,
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    signal: opts.signal,
+  }, opts.auth !== false);
+}
+
+/** POSTs multipart form data (image uploads). */
+export function apiUpload<T>(path: string, form: FormData): Promise<T> {
+  return send<T>(path, { method: "POST", body: form, headers: {} }, true);
+}
+
+async function send<T>(path: string, init: RequestInit & { headers: Record<string, string> }, withAuth: boolean): Promise<T> {
+  if (withAuth) {
     const token = await getToken();
-    if (token) headers.Authorization = `Bearer ${token}`;
+    if (token) init.headers.Authorization = `Bearer ${token}`;
   }
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/v1${path}${buildQuery(opts.query)}`, {
-      method: opts.method ?? "GET",
-      headers,
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-      signal: opts.signal,
-    });
+    res = await fetch(`${API_URL}/v1${path}`, init);
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
     throw new ApiError(0, "network", "Can't reach Open Launcher servers. Check your connection.");
   }
   const text = await res.text();
-  const data = text ? (JSON.parse(text) as unknown) : null;
+  let data: unknown;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
   if (!res.ok) {
     const err = (data as { error?: { code?: string; message?: string; details?: unknown } } | null)?.error;
     throw new ApiError(res.status, err?.code ?? "error", err?.message ?? `Request failed (${res.status})`, err?.details);

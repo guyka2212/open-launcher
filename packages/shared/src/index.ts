@@ -6,3 +6,4 @@ export * from "./id";
 export * from "./rating";
 export * from "./api-types";
 export * from "./fts";
+export * from "./creator-types";

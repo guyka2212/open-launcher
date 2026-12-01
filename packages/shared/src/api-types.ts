@@ -176,3 +176,13 @@ export const reviewListQuery = z.object({
   cursor: z.string().regex(/^\d{1,6}$/).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
+
+export interface NotificationView {
+  id: string;
+  type: "game_released" | "game_updated" | "friend_request" | "friend_accepted" | "review_reply" | "news";
+  createdAt: number;
+  read: boolean;
+  actor: DeveloperSummary | null;
+  game: { id: string; slug: string; title: string; coverUrl: string | null } | null;
+  refId: string | null;
+}

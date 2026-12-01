@@ -29,3 +29,6 @@ open-launcher-branding.zip
 
 # vercel build output / local link
 .vercel/
+
+# /brag video output (frames, renders)
+brag-output*/

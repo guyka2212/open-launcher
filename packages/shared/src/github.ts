@@ -69,6 +69,8 @@ export function detectAsset(fileName: string): DetectedAsset {
   const base = n.replace(/\.(zip|tar\.gz|tgz|tar\.xz|7z)$/, "");
   const has = (...words: string[]) => words.some((w) => new RegExp(`(^|[-_. ])${w}([-_. ]|$)`).test(base));
 
+  // A zipped macOS app bundle: "Game.app.zip", "Game_universal.app.tar.gz".
+  if (/\.app$/.test(base) || has("universal")) return { os: "macos", archiveType };
   if (has("windows", "win", "win64", "win32", "x86_64-pc-windows-msvc")) return { os: "windows", archiveType };
   if (has("macos", "mac", "osx", "darwin", "apple")) return { os: "macos", archiveType };
   if (has("linux", "x86_64-linux", "linux64")) return { os: "linux", archiveType };

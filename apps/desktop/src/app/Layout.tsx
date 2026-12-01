@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router";
-import { Download, LogIn, LogOut, User } from "lucide-react";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { Download, LayoutDashboard, LogIn, LogOut, Plus, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../lib/auth";
 import { Button } from "../components/ui";
@@ -83,6 +83,13 @@ function ProfileMenu() {
         {open && (
           <div role="menu" className="absolute end-0 top-full z-40 mt-1 w-48 overflow-hidden rounded-md border border-line bg-surface-2 py-1 shadow-xl">
             <div className="px-3 py-2 text-xs text-faint">@{user.username}</div>
+            <Link role="menuitem" to="/creator" onClick={() => setOpen(false)} className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-surface-3">
+              <LayoutDashboard className="size-4" aria-hidden /> {t("nav.creator")}
+            </Link>
+            <Link role="menuitem" to="/creator?new=1" onClick={() => setOpen(false)} className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-surface-3">
+              <Plus className="size-4" aria-hidden /> {t("nav.publish")}
+            </Link>
+            <div className="my-1 border-t border-line" />
             <button role="menuitem" type="button" onClick={() => void signOut()} className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-surface-3">
               <LogOut className="size-4" aria-hidden /> {t("nav.signOut")}
             </button>

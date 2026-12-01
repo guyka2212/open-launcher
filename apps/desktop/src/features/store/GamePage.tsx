@@ -12,6 +12,7 @@ import { Button, EmptyState, ErrorState, Skeleton } from "../../components/ui";
 import { api, ApiError } from "../../lib/api";
 import { currentPlatform, formatBytes, formatDate, formatDateTime, formatHours, PLATFORM_LABEL } from "../../lib/format";
 import { openUrl } from "../../lib/open";
+import { useAuth } from "../../lib/auth";
 import { useGame, useNews, useRelated, useReviews, useVersions } from "../../lib/queries";
 
 export function GamePage() {
@@ -161,9 +162,7 @@ function ActionBox({ game }: { game: GameDetail }) {
         <div className="flex items-center gap-4">
           <Countdown target={game.releaseAt} onDone={() => void qc.invalidateQueries({ queryKey: ["game", game.slug] })} />
           <div className="flex flex-col gap-2">
-            <Button variant="secondary" disabled title={t("game.actionsSoon")}>
-              <Heart className="size-4" aria-hidden /> {t("game.wishlist")}
-            </Button>
+            <WishlistButton game={game} />
             <Button variant="secondary" disabled>
               <Lock className="size-4" aria-hidden /> {t("game.comingSoon")}
             </Button>
@@ -175,6 +174,31 @@ function ActionBox({ game }: { game: GameDetail }) {
         </Button>
       )}
     </section>
+  );
+}
+
+function WishlistButton({ game }: { game: GameDetail }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const { status, signIn } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const on = !!game.viewer?.wishlisted;
+  if (game.viewer?.isOwner) return null;
+  const toggle = async () => {
+    if (status !== "signed-in") return void signIn();
+    setBusy(true);
+    try {
+      await api(`/games/${game.id}/wishlist`, { method: on ? "DELETE" : "PUT" });
+      await qc.invalidateQueries({ queryKey: ["game", game.slug] });
+      void qc.invalidateQueries({ queryKey: ["wishlist"] });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Button variant="secondary" loading={busy} onClick={() => void toggle()} aria-pressed={on}>
+      <Heart className={`size-4 ${on ? "fill-accent text-accent" : ""}`} aria-hidden /> {on ? t("game.wishlisted") : t("game.wishlist")}
+    </Button>
   );
 }
 

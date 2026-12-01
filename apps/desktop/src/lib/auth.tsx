@@ -31,6 +31,15 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
+/**
+ * Dev-only: lets the browser preview (`pnpm dev:web`) act as a signed-in user, using the token
+ * that `pnpm --filter @open-launcher/api dev-token` writes to .env.local. Removed from production builds.
+ */
+function devBrowserToken(): string | null {
+  if (!import.meta.env.DEV) return null;
+  return (import.meta.env.VITE_DEV_ACCESS_TOKEN as string | undefined) || null;
+}
+
 const LOGIN_ERRORS: Record<string, string> = {
   access_denied: "You cancelled the GitHub sign-in.",
   banned: "This account is banned.",
@@ -39,7 +48,7 @@ const LOGIN_ERRORS: Record<string, string> = {
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<Status>(isTauri() ? "loading" : "signed-out");
+  const [status, setStatus] = useState<Status>(isTauri() || devBrowserToken() ? "loading" : "signed-out");
   const [user, setUser] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
   const cached = useRef<AccessToken | null>(null);
@@ -47,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   /** Access token from memory, or from Rust (which refreshes it with the keychain refresh token). */
   const getToken = useCallback(async (): Promise<string | null> => {
-    if (!isTauri()) return null;
+    if (!isTauri()) return devBrowserToken();
     const c = cached.current;
     if (c && c.access_expires_at - Date.now() > 30_000) return c.access_token;
     const fresh = await invoke<AccessToken | null>("auth_access_token").catch(() => null);
@@ -55,9 +64,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return fresh?.access_token ?? null;
   }, []);
 
-  useEffect(() => {
-    setTokenGetter(getToken);
-  }, [getToken]);
+  // Register during render, not in an effect: child components' queries start in their own
+  // effects, which run before this provider's effects would.
+  setTokenGetter(getToken);
 
   const loadMe = useCallback(async () => {
     try {
@@ -72,7 +81,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Restore the session saved in the OS keychain.
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!isTauri()) {
+      if (devBrowserToken()) void loadMe();
+      return;
+    }
     void (async () => {
       const token = await getToken();
       if (token) await loadMe();

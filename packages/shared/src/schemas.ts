@@ -95,26 +95,73 @@ export function extractYoutubeId(input: string): string | null {
 
 export const tagNameSchema = z.string().trim().min(1).max(LIMITS.tagNameMax);
 
+/** Editable game fields. No defaults here, so a PATCH only touches what it sends. */
 export const gameFieldsSchema = z.object({
   title: z.string().trim().min(1).max(LIMITS.titleMax),
-  shortDescription: z.string().trim().max(LIMITS.shortDescriptionMax).default(""),
-  descriptionMd: z.string().max(LIMITS.descriptionMax).default(""),
-  genre: z.enum(GENRES).optional(),
-  ageRating: z.enum(AGE_RATINGS).default("everyone"),
-  platforms: z.array(z.enum(PLATFORMS)).max(PLATFORMS.length).default([]),
-  languages: z.array(z.string().trim().min(1).max(40)).max(50).default([]),
-  sysReq: sysReqSchema.optional(),
-  websiteUrl: httpsUrl.nullable().optional(),
-  discordUrl: httpsUrl.nullable().optional(),
-  sourceUrl: httpsUrl.nullable().optional(),
-  trailerUrl: youtubeId.nullable().optional(),
-  tags: z.array(tagNameSchema).max(LIMITS.tagsMax).default([]),
-  /** ISO date string or null for "release now when published". */
-  releaseAt: z.coerce.date().nullable().optional(),
+  shortDescription: z.string().trim().max(LIMITS.shortDescriptionMax),
+  descriptionMd: z.string().max(LIMITS.descriptionMax),
+  genre: z.enum(GENRES).nullable(),
+  ageRating: z.enum(AGE_RATINGS),
+  platforms: z.array(z.enum(PLATFORMS)).max(PLATFORMS.length),
+  languages: z.array(z.string().trim().min(1).max(40)).max(50),
+  sysReq: sysReqSchema.nullable(),
+  websiteUrl: httpsUrl.nullable(),
+  discordUrl: httpsUrl.nullable(),
+  sourceUrl: httpsUrl.nullable(),
+  trailerUrl: youtubeId.nullable(),
+  tags: z.array(tagNameSchema).max(LIMITS.tagsMax),
+  /** ISO date / ms timestamp, or null for "release as soon as it is published". */
+  releaseAt: z.coerce.date().nullable(),
 });
-export const gameCreateSchema = gameFieldsSchema;
-export const gameUpdateSchema = gameFieldsSchema.partial();
+export const gameCreateSchema = gameFieldsSchema.partial().required({ title: true });
+export const gameUpdateSchema = gameFieldsSchema
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, "Nothing to update");
 export type GameCreateInput = z.infer<typeof gameCreateSchema>;
+export type GameUpdateInput = z.infer<typeof gameUpdateSchema>;
+
+// ---------- creator ----------
+export const githubInspectBody = z.object({ url: z.string().trim().min(1).max(500) });
+
+export const versionAssetInput = z.object({
+  fileName: z.string().min(1).max(255),
+  os: z.enum(PLATFORMS),
+  /** Relative path of the file to start inside an extracted archive. */
+  launchExecutable: z
+    .string()
+    .trim()
+    .max(300)
+    .refine((p) => !p.startsWith("/") && !p.includes("..") && !/^[A-Za-z]:/.test(p), "Use a path inside the game folder")
+    .nullable()
+    .optional(),
+});
+
+export const versionCreateBody = z
+  .object({
+    url: z.string().trim().min(1).max(500),
+    assets: z.array(versionAssetInput).min(1).max(PLATFORMS.length),
+    patchNotesMd: z.string().max(LIMITS.patchNotesMax).default(""),
+  })
+  .refine((v) => new Set(v.assets.map((a) => a.os)).size === v.assets.length, "Pick at most one file per platform");
+export type VersionCreateInput = z.infer<typeof versionCreateBody>;
+
+export const versionPatchBody = z.object({
+  patchNotesMd: z.string().max(LIMITS.patchNotesMax).optional(),
+  assets: z
+    .array(z.object({ os: z.enum(PLATFORMS), launchExecutable: versionAssetInput.shape.launchExecutable }))
+    .max(PLATFORMS.length)
+    .optional(),
+});
+
+export const mediaOrderBody = z.object({ ids: z.array(z.string().min(1).max(64)).min(1).max(LIMITS.screenshotsMax) });
+
+export const UPLOAD_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"] as const;
+export const UPLOAD_MAX_BYTES = 3 * 1024 * 1024;
+
+export const newsBody = z.object({
+  title: z.string().trim().min(1).max(LIMITS.newsTitleMax),
+  bodyMd: z.string().trim().min(1).max(LIMITS.newsBodyMax),
+});
 
 // ---------- library ----------
 export const libraryPatchSchema = z

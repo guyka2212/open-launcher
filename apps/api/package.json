@@ -9,7 +9,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "build:vercel": "node scripts/build-vercel.mjs",
-    "deploy:vercel": "node scripts/build-vercel.mjs && npx -y vercel@latest deploy --prebuilt --prod --yes"
+    "deploy:vercel": "node scripts/build-vercel.mjs && npx -y vercel@latest deploy --prebuilt --prod --yes",
+    "dev-token": "tsx scripts/dev-token.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -23,6 +24,7 @@
     "@cloudflare/workers-types": "^5.20261127.1",
     "@types/node": "^26.6.11",
     "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
     "vitest": "^5.1.2",
     "wrangler": "^4.168.0"
   }

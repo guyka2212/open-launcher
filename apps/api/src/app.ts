@@ -7,6 +7,9 @@ import { ApiError } from "./lib/errors";
 import { authRoutes } from "./routes/auth";
 import { meRoutes } from "./routes/me";
 import { storeRoutes } from "./routes/store";
+import { creatorRoutes } from "./routes/creator";
+import { mediaRoutes } from "./routes/media";
+import { socialRoutes } from "./routes/social";
 
 export function createApp(deps: Deps) {
   const app = new Hono<AppEnv>();
@@ -28,7 +31,8 @@ export function createApp(deps: Deps) {
     await next();
   });
 
-  app.use("*", secureHeaders());
+  // Images are loaded cross-origin by the app (tauri://localhost), so allow cross-origin reads.
+  app.use("*", secureHeaders({ crossOriginResourcePolicy: "cross-origin" }));
   app.use(
     "/v1/*",
     cors({
@@ -63,7 +67,10 @@ export function createApp(deps: Deps) {
     })
     .route("/auth", authRoutes)
     .route("/me", meRoutes)
-    .route("/", storeRoutes);
+    .route("/", storeRoutes)
+    .route("/", socialRoutes)
+    .route("/creator", creatorRoutes)
+    .route("/media", mediaRoutes);
 
   app.route("/v1", v1);
   return app;

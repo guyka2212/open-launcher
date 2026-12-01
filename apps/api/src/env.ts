@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Db } from "@open-launcher/db";
 import type { GithubOAuth } from "./lib/github-oauth";
+import type { GithubReleases } from "./lib/github-releases";
 
 export const envSchema = z.object({
   TURSO_DATABASE_URL: z.string().min(1),
@@ -24,6 +25,7 @@ export interface AuthUser {
 export interface Deps {
   db: (env: Env) => Db;
   github: GithubOAuth;
+  releases: GithubReleases;
   now: () => number;
 }
 

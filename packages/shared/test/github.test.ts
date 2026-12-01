@@ -57,6 +57,8 @@ describe("detectAsset", () => {
     ["game-macos.zip", "macos", "zip"],
     ["game-darwin-arm64.tar.gz", "macos", "tar.gz"],
     ["game.apk", "android", "apk"],
+    ["Open.Launcher_universal.app.tar.gz", "macos", "tar.gz"],
+    ["Game.app.zip", "macos", "zip"],
   ])("%s -> %s", (file, os, archive) => {
     expect(detectAsset(file)).toEqual({ os, archiveType: archive });
   });

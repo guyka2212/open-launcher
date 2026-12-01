@@ -13,7 +13,18 @@ export function HomePage() {
   const empty =
     data &&
     [data.featured, data.newReleases, data.comingSoon, data.popularThisWeek, data.topRated].every((s) => s.length === 0);
-  if (empty) return <EmptyState icon={<Gamepad2 className="size-12" />} title={t("store.emptyTitle")} body={t("store.emptyBody")} />;
+  if (empty) {
+    return (
+      <div>
+        <EmptyState icon={<Gamepad2 className="size-12" />} title={t("store.emptyTitle")} body={t("store.emptyBody")} />
+        <div className="-mt-16 flex justify-center">
+          <Link to="/creator?new=1" className="inline-flex h-10 items-center gap-2 rounded-md bg-accent px-4 text-sm font-semibold text-accent-ink hover:bg-accent-strong">
+            {t("store.publishFirst")}
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const seeAll = (qs: string) => (
     <Link to={`/store/browse?${qs}`} className="text-sm text-muted hover:text-accent">{t("store.seeAll")}</Link>

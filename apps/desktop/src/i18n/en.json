@@ -8,7 +8,9 @@
     "signingIn": "Waiting for GitHub…",
     "signOut": "Sign out",
     "profile": "Profile",
-    "browserOnly": "Sign-in works in the desktop app"
+    "browserOnly": "Sign-in works in the desktop app",
+    "creator": "Creator dashboard",
+    "publish": "Publish a game"
   },
   "store": {
     "home": "Home",
@@ -27,7 +29,8 @@
     "results_one": "{{count}} result",
     "results_other": "{{count}} results",
     "loadMore": "Load more",
-    "viewAllResults": "See all results for \"{{q}}\""
+    "viewAllResults": "See all results for \"{{q}}\"",
+    "publishFirst": "Publish a game"
   },
   "filters": {
     "title": "Filters",
@@ -87,17 +90,42 @@
     "website": "Website",
     "discord": "Discord",
     "source": "Source code",
-    "notFound": "This game doesn't exist or isn't available."
+    "notFound": "This game doesn't exist or isn't available.",
+    "wishlisted": "On your wishlist"
   },
-  "ageRatings": { "everyone": "Everyone", "teen": "Teen", "mature": "Mature" },
-  "sysreq": { "os": "OS", "cpu": "Processor", "ram": "Memory", "gpu": "Graphics", "storage": "Storage" },
-  "developer": { "games": "Games", "followers_one": "{{count}} follower", "followers_other": "{{count}} followers" },
-  "countdown": { "d": "d", "h": "h", "m": "m", "s": "s" },
-  "status": { "noDownloads": "No active downloads" },
+  "ageRatings": {
+    "everyone": "Everyone",
+    "teen": "Teen",
+    "mature": "Mature"
+  },
+  "sysreq": {
+    "os": "OS",
+    "cpu": "Processor",
+    "ram": "Memory",
+    "gpu": "Graphics",
+    "storage": "Storage"
+  },
+  "developer": {
+    "games": "Games",
+    "followers_one": "{{count}} follower",
+    "followers_other": "{{count}} followers"
+  },
+  "countdown": {
+    "d": "d",
+    "h": "h",
+    "m": "m",
+    "s": "s"
+  },
+  "status": {
+    "noDownloads": "No active downloads"
+  },
   "common": {
     "retry": "Try again",
     "error": "Something went wrong.",
-    "back": "Back"
+    "back": "Back",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close"
   },
   "soon": {
     "library": "Your library",
@@ -106,5 +134,171 @@
     "communityBody": "Profiles, friends and the activity feed are coming.",
     "downloads": "Downloads",
     "downloadsBody": "The download manager arrives with installing games."
+  },
+  "creator": {
+    "title": "Creator dashboard",
+    "subtitle": "Publish and manage your games.",
+    "guide": "Publishing guide",
+    "newGame": "New game",
+    "newGameHint": "You can change it later. Nothing is public until you publish.",
+    "titlePlaceholder": "My awesome game",
+    "createDraft": "Create draft",
+    "signInTitle": "Sign in to publish games",
+    "signInBody": "Use the Sign in button at the top right. Any GitHub account can publish.",
+    "emptyTitle": "You haven't made any games yet",
+    "emptyBody": "Create a draft, fill in the store page, upload images and link a GitHub release. Publish when it's ready.",
+    "updated": "Updated {{date}}",
+    "editor": "Game editor",
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "unlisted": "Unlisted",
+      "hidden": "Hidden by moderators"
+    },
+    "hiddenByAdmin": "Moderators hid this game: {{reason}}",
+    "tabs": {
+      "page": "Store page",
+      "images": "Images",
+      "versions": "Versions",
+      "news": "News",
+      "stats": "Stats"
+    },
+    "readyTitle": "Ready to publish?",
+    "liveTitle": "Store page checklist",
+    "check": {
+      "description": "Short description",
+      "cover": "Cover image",
+      "header": "Header image",
+      "screenshots": "3 or more screenshots",
+      "version": "A version from GitHub"
+    },
+    "publish": "Publish",
+    "unlist": "Publish as unlisted",
+    "unlistHint": "Reachable by link only, not in store listings or search",
+    "unpublish": "Back to draft",
+    "viewInStore": "View in store",
+    "notReadyHint": "Finish the checklist to publish.",
+    "delete": "Delete game",
+    "deleteConfirm": "Delete \"{{title}}\" and everything in it? This can't be undone.",
+    "deleteForever": "Delete forever",
+    "sections": {
+      "basics": "Basics",
+      "tags": "Tags",
+      "links": "Trailer and links",
+      "sysReq": "System requirements"
+    },
+    "fields": {
+      "title": "Title",
+      "short": "Short description",
+      "description": "Full description",
+      "genre": "Genre",
+      "ageRating": "Age rating",
+      "releaseAt": "Release date",
+      "languages": "Languages",
+      "trailer": "YouTube trailer",
+      "website": "Website",
+      "discord": "Discord",
+      "source": "Source code"
+    },
+    "hints": {
+      "short": "Shown on store cards and in search.",
+      "markdown": "Markdown is supported.",
+      "releaseAt": "Leave empty to release as soon as you publish. A future date shows a countdown and keeps downloads locked until then.",
+      "languages": "Separate with commas.",
+      "tags": "Pick up to {{max}} tags. Up to {{custom}} can be your own.",
+      "trailer": "Paste a YouTube link."
+    },
+    "age": {
+      "everyone": "Everyone",
+      "teen": "Teen",
+      "mature": "Mature"
+    },
+    "req": {
+      "os": "OS",
+      "cpu": "Processor",
+      "ram": "Memory",
+      "gpu": "Graphics",
+      "storage": "Storage"
+    },
+    "write": "Write",
+    "preview": "Preview",
+    "nothingYet": "Nothing to preview yet.",
+    "customTag": "Add your own tag",
+    "customTagLimit": "Custom tag limit reached",
+    "removeTag": "Remove {{name}}",
+    "save": "Save changes",
+    "discard": "Discard",
+    "saved": "Saved",
+    "images": {
+      "cover": "Cover",
+      "header": "Header",
+      "upload": "Upload image",
+      "replace": "Replace",
+      "recommended": "Recommended {{size}}. PNG, JPEG, WebP or GIF.",
+      "screenshots": "Screenshots ({{count}}/{{max}})",
+      "screenshotsHint": "Add at least {{min}}. The first one is shown first on your page.",
+      "screenshotN": "Screenshot {{n}}",
+      "add": "Add screenshots",
+      "uploading": "Uploading {{done}}/{{total}}",
+      "full": "No room for more screenshots",
+      "moveEarlier": "Move earlier",
+      "moveLater": "Move later",
+      "remove": "Remove"
+    },
+    "versions": {
+      "add": "Add version",
+      "addTitle": "Add a version from GitHub",
+      "current": "Current",
+      "openGithub": "Open release on GitHub",
+      "delete": "Delete version",
+      "launches": "Starts {{file}}",
+      "url": "GitHub release link",
+      "urlHint": "A specific release (…/releases/tag/v1.0.0) or the newest one (…/releases/latest). The repository must be public.",
+      "read": "Read release",
+      "found": "Found \"{{name}}\" with {{count}} files. Choose the file for each platform.",
+      "prerelease": "Pre-release",
+      "noFiles": "That release has no files attached.",
+      "file": "File",
+      "platform": "Platform",
+      "launchFile": "File that starts the game",
+      "platformFor": "Platform for {{file}}",
+      "launchFor": "Launch file inside {{file}}",
+      "skip": "Don't use",
+      "noLaunchNeeded": "Not needed",
+      "notes": "Patch notes",
+      "onePerOs": "Choose only one file per platform.",
+      "needLaunch": "For .zip and .tar.gz files, tell us which file starts the game.",
+      "save": "Add version"
+    },
+    "news": {
+      "publishFirst": "Publish the game first. Followers get your news as notifications.",
+      "new": "New announcement",
+      "hint": "Followers of the game get a notification.",
+      "title": "Title",
+      "body": "Message",
+      "post": "Post",
+      "delete": "Delete post"
+    },
+    "stats": {
+      "downloads": "Downloads",
+      "wishlists": "Wishlists",
+      "reviews": "Positive reviews",
+      "reviewCount_one": "{{count}} review",
+      "reviewCount_other": "{{count}} reviews",
+      "playtime": "Total playtime",
+      "overTime": "Over time",
+      "range": "Time range",
+      "metric": "Metric",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "chartLabel": "Daily chart",
+      "metrics": {
+        "views": "Page views",
+        "downloads": "Downloads",
+        "wishlists": "Wishlists",
+        "followers": "Followers",
+        "playtimeMinutes": "Playtime"
+      }
+    }
   }
 }

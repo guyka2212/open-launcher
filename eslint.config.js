@@ -4,7 +4,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: [
+    ignores: ["brag-output*/**", 
       "apps/desktop/src-tauri/**",
       "**/dist/**",
       "**/node_modules/**",

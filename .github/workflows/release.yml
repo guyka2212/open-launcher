@@ -6,6 +6,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      android_only:
+        description: "Only build the Android APK and attach it to the existing release for this version"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -13,6 +18,7 @@ permissions:
 jobs:
   build:
     name: Build ${{ matrix.name }}
+    if: ${{ !inputs.android_only }}
     strategy:
       fail-fast: false
       matrix:
@@ -103,6 +109,7 @@ jobs:
   android:
     name: Build Android
     needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     runs-on: ubuntu-latest
     env:
       VITE_API_URL: ${{ vars.API_URL }}

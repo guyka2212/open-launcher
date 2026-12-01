@@ -7,6 +7,7 @@ mod settings;
 use tauri::{Emitter, Manager};
 
 /// Brings the main window back (from the tray, a second launch or a deep link).
+#[cfg(desktop)]
 fn show_main(app: &tauri::AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();

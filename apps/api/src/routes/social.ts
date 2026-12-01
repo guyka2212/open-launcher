@@ -134,9 +134,12 @@ export const socialRoutes = new Hono<AppEnv>()
       return c.json({ items, nextCursor: rows.length > q.limit && last ? String(last.n.createdAt.getTime()) : null });
     },
   )
+  /** Polled by the app about once a minute; doubles as the "online" heartbeat. */
   .get("/notifications/unread-count", requireAuth, async (c) => {
     const db = c.get("db");
-    await processDueReleases(db, c.get("deps").now());
+    const nowMs = c.get("deps").now();
+    await db.update(users).set({ lastSeenAt: new Date(nowMs) }).where(eq(users.id, c.get("user").id));
+    await processDueReleases(db, nowMs);
     const [row] = await db
       .select({ n: sql<number>`count(*)` })
       .from(notifications)

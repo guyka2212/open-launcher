@@ -5,10 +5,11 @@ import { HomePage } from "../features/store/HomePage";
 import { BrowsePage } from "../features/store/BrowsePage";
 import { GamePage } from "../features/store/GamePage";
 import { DeveloperPage } from "../features/store/DeveloperPage";
-import { Soon } from "../features/Soon";
 import { LibraryLayout } from "../features/library/LibraryLayout";
 import { CollectionPage, LibraryGame, LibraryHome, SharedCollectionPage } from "../features/library/LibraryPages";
 import { DownloadsPage } from "../features/downloads/DownloadsPage";
+import { CommunityPage } from "../features/community/CommunityPage";
+import { ProfilePage } from "../features/community/ProfilePage";
 import { CreatorHome } from "../features/creator/CreatorHome";
 import { CreatorGamePage } from "../features/creator/CreatorGamePage";
 import { StorePageTab } from "../features/creator/StorePageTab";
@@ -54,7 +55,9 @@ export const router = createHashRouter([
         ],
       },
       { path: "collection/:slug", element: <SharedCollectionPage /> },
-      { path: "community", element: <Soon area="community" /> },
+      { path: "community", element: <CommunityPage /> },
+      { path: "community/:tab", element: <CommunityPage /> },
+      { path: "profile/:username", element: <ProfilePage /> },
       { path: "downloads", element: <DownloadsPage /> },
       { path: "*", element: <Navigate to="/store" replace /> },
     ],

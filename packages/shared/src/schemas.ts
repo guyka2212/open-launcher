@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AGE_RATINGS, AUTO_UPDATE_MODES, GENRES, LIMITS, PLATFORMS } from "./constants";
+import { AGE_RATINGS, AUTO_UPDATE_MODES, GENRES, LIMITS, PLATFORMS, REPORT_REASONS, REPORT_TARGETS } from "./constants";
 
 // ---------- common ----------
 export const idSchema = z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/);
@@ -195,3 +195,27 @@ export const collectionBody = z.object({
 export const collectionGamesBody = z.object({ gameIds: z.array(z.string().min(1).max(64)).max(1000) });
 
 export const presenceBody = z.object({ gameId: z.string().min(1).max(64).nullable() });
+
+// ---------- community ----------
+export const reviewBody = z.object({
+  isPositive: z.boolean(),
+  body: z.string().trim().min(10, "Write at least 10 characters").max(LIMITS.reviewMax),
+});
+export const reviewVoteBody = z.object({ helpful: z.boolean().nullable() });
+export const reviewReplyBody = z.object({ body: z.string().trim().min(1).max(4000) });
+
+export const profilePatchBody = z
+  .object({
+    displayName: z.string().trim().min(1).max(LIMITS.displayNameMax).optional(),
+    bio: z.string().trim().max(LIMITS.bioMax).optional(),
+  })
+  .refine((v) => Object.keys(v).length > 0, "Nothing to update");
+export const showcaseBody = z.object({ gameIds: z.array(z.string().min(1).max(64)).max(6) });
+export const friendRequestBody = z.object({ username: z.string().trim().min(1).max(60) });
+
+export const reportBody = z.object({
+  targetType: z.enum(REPORT_TARGETS),
+  targetId: z.string().min(1).max(64),
+  reason: z.enum(REPORT_REASONS),
+  details: z.string().trim().max(LIMITS.reportDetailsMax).default(""),
+});

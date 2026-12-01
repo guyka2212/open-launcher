@@ -14,6 +14,7 @@ import { currentPlatform, formatBytes, formatDate, formatDateTime, formatHours, 
 import { openUrl } from "../../lib/open";
 import { useAuth } from "../../lib/auth";
 import { PlayButton } from "../../components/PlayButton";
+import { ReviewActions, WriteReview } from "../../components/reviews";
 import { useGame, useNews, useRelated, useReviews, useVersions } from "../../lib/queries";
 
 export function GamePage() {
@@ -274,6 +275,7 @@ function ReviewsSection({ game }: { game: GameDetail }) {
   const pill = (active: boolean) => `rounded-md px-3 py-1 text-sm ${active ? "bg-surface-3 text-text" : "text-muted hover:text-text"}`;
   return (
     <Section title={t("game.reviews")}>
+      {game.viewer?.inLibrary && !game.viewer.isOwner && <WriteReview game={game} />}
       {game.reviews.total > 0 && (
         <div className="mb-4 flex items-center gap-3 rounded-lg bg-surface p-4">
           <span className="text-sm text-faint">{t("game.allReviews")}:</span>
@@ -291,7 +293,7 @@ function ReviewsSection({ game }: { game: GameDetail }) {
         <p className="text-sm text-faint">{t("game.noReviews")}</p>
       ) : (
         <div className="space-y-3">
-          {reviews.map((r) => <ReviewCard key={r.id} review={r} />)}
+          {reviews.map((r) => <ReviewCard key={r.id} review={r} game={game} />)}
           {q.hasNextPage && <Button onClick={() => void q.fetchNextPage()} loading={q.isFetchingNextPage}>{t("store.loadMore")}</Button>}
         </div>
       )}
@@ -299,7 +301,7 @@ function ReviewsSection({ game }: { game: GameDetail }) {
   );
 }
 
-function ReviewCard({ review: r }: { review: ReviewView }) {
+function ReviewCard({ review: r, game }: { review: ReviewView; game: GameDetail }) {
   const { t } = useTranslation();
   const Thumb = r.isPositive ? ThumbsUp : ThumbsDown;
   const tone = reviewTone({ percent: r.isPositive ? 100 : 0, positive: 0, total: 1, label: "Positive" });
@@ -308,7 +310,7 @@ function ReviewCard({ review: r }: { review: ReviewView }) {
       <div className="flex items-center gap-3">
         {r.author.avatarUrl ? <img src={r.author.avatarUrl} alt="" className="size-9 rounded-md" /> : <div className="size-9 rounded-md bg-surface-3" />}
         <div className="min-w-0">
-          <div className="truncate text-sm font-medium">{r.author.displayName}</div>
+          <Link to={`/profile/${r.author.username}`} className="block truncate text-sm font-medium hover:text-accent">{r.author.displayName}</Link>
           <div className="text-xs text-faint">{t("game.hoursOnRecord", { h: formatHours(r.playtimeAtReview) })}</div>
         </div>
         <div className={`ms-auto flex items-center gap-2 text-sm font-medium ${tone}`}>
@@ -321,6 +323,7 @@ function ReviewCard({ review: r }: { review: ReviewView }) {
         <span>{formatDate(r.createdAt)}</span>
         {r.helpfulCount > 0 && <span>{r.helpfulCount} found this helpful</span>}
       </div>
+      <ReviewActions review={r} game={game} />
       {r.reply && (
         <div className="mt-3 rounded-md border-s-2 border-accent bg-surface-2 p-3">
           <div className="mb-1 text-xs font-semibold text-accent">{t("game.devReply")} · {r.reply.author.displayName}</div>

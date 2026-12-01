@@ -231,3 +231,47 @@ export interface PublicCollection {
   owner: DeveloperSummary;
   games: GameCard[];
 }
+
+export interface MyReview {
+  id: string;
+  isPositive: boolean;
+  body: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface Presence {
+  online: boolean;
+  /** Game being played right now, when visible to the viewer. */
+  playing: { id: string; slug: string; title: string } | null;
+}
+
+export interface UserSummary extends DeveloperSummary {
+  presence?: Presence;
+}
+
+export type FriendState = "none" | "friends" | "request_sent" | "request_received" | "blocked" | "self";
+
+export interface ProfileView extends DeveloperSummary {
+  bio: string;
+  createdAt: number;
+  role: "user" | "admin";
+  presence: Presence;
+  friendState: FriendState;
+  stats: { games: number; playtimeMinutes: number; reviews: number; friends: number; published: number };
+  showcase: GameCard[];
+  recentlyPlayed: { game: GameCard; playtimeMinutes: number; lastPlayedAt: number }[];
+  reviews: { game: { id: string; slug: string; title: string; coverUrl: string | null }; isPositive: boolean; body: string; createdAt: number }[];
+}
+
+export interface FriendsView {
+  friends: UserSummary[];
+  incoming: UserSummary[];
+  outgoing: UserSummary[];
+}
+
+export type FeedItem =
+  | { kind: "played"; at: number; user: DeveloperSummary; game: { id: string; slug: string; title: string; coverUrl: string | null }; minutes: number }
+  | { kind: "review"; at: number; user: DeveloperSummary; game: { id: string; slug: string; title: string; coverUrl: string | null }; isPositive: boolean; body: string }
+  | { kind: "published"; at: number; user: DeveloperSummary; game: { id: string; slug: string; title: string; coverUrl: string | null } }
+  | { kind: "news"; at: number; user: DeveloperSummary; game: { id: string; slug: string; title: string; coverUrl: string | null }; title: string; postId: string };

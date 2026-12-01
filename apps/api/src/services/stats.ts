@@ -33,3 +33,28 @@ export async function firstToday(db: Db, key: string, nowMs: number): Promise<bo
     .returning({ count: rateLimits.count });
   return row?.count === 1;
 }
+
+/** True once per `periodMs` window for `job` (claims a row in rate_limits). */
+export async function claimJob(db: Db, job: string, periodMs: number, nowMs: number): Promise<boolean> {
+  const windowStart = Math.floor(nowMs / periodMs) * periodMs;
+  const rows = await db
+    .insert(rateLimits)
+    .values({ key: `job:${job}`, windowStart, count: 1 })
+    .onConflictDoNothing()
+    .returning({ count: rateLimits.count });
+  return rows.length > 0;
+}
+
+/**
+ * "Popular this week": a weighted sum of the last 7 days of activity.
+ * Downloads count most, then wishlists, page views and hours played.
+ */
+export async function recomputePopularity(db: Db, nowMs: number) {
+  const from = utcDay(nowMs - 6 * 86_400_000);
+  await db.run(sql`
+    UPDATE games SET popularity_score = coalesce((
+      SELECT sum(downloads * 5 + wishlists * 3 + views + playtime_minutes / 30.0)
+      FROM game_stats_daily s WHERE s.game_id = games.id AND s.day >= ${from}
+    ), 0)
+  `);
+}

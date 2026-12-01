@@ -8,6 +8,7 @@ import { notFound } from "../lib/errors";
 import { clientIp } from "../lib/request";
 import { validate } from "../lib/validate";
 import { optionalAuth, requireAuth } from "../middleware/auth";
+import { claimJob, recomputePopularity } from "../services/stats";
 import { listable, relatedGames, searchGames, storeHome, suggestGames, tagsWithCounts, toCards } from "../services/catalog";
 import {
   findReachableGame,
@@ -29,7 +30,13 @@ const pageQuery = z.object({
 const publicCache = (seconds: number) => ({ "Cache-Control": `public, max-age=${seconds}` });
 
 export const storeRoutes = new Hono<AppEnv>()
-  .get("/store/home", async (c) => c.json(await storeHome(c.get("db"), c.get("deps").now()), 200, publicCache(30)))
+  .get("/store/home", async (c) => {
+    const db = c.get("db");
+    const nowMs = c.get("deps").now();
+    // Refresh the "popular this week" scores at most once an hour, on the first request.
+    if (await claimJob(db, "popularity", 3_600_000, nowMs)) await recomputePopularity(db, nowMs);
+    return c.json(await storeHome(db, nowMs), 200, publicCache(30));
+  })
 
   .get("/tags", async (c) => c.json(await tagsWithCounts(c.get("db")), 200, publicCache(300)))
 

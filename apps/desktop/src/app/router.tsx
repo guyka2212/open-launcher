@@ -18,6 +18,7 @@ import { StorePageTab } from "../features/creator/StorePageTab";
 import { ImagesTab } from "../features/creator/ImagesTab";
 import { VersionsTab } from "../features/creator/VersionsTab";
 import { NewsTab, StatsTab } from "../features/creator/NewsStatsTabs";
+import { AchievementsTab } from "../features/creator/AchievementsTab";
 
 // Hash routing works the same in the Tauri webview and a plain browser, with no server rewrites.
 export const router = createHashRouter([
@@ -44,6 +45,7 @@ export const router = createHashRouter([
           { path: "images", element: <ImagesTab /> },
           { path: "versions", element: <VersionsTab /> },
           { path: "news", element: <NewsTab /> },
+          { path: "achievements", element: <AchievementsTab /> },
           { path: "stats", element: <StatsTab /> },
         ],
       },

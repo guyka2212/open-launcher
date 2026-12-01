@@ -80,3 +80,8 @@ async function send<T>(path: string, init: RequestInit & { headers: Record<strin
   }
   return data as T;
 }
+
+/** Current access token (refreshed if needed), for calls the Rust side makes on the user's behalf. */
+export function accessToken(): Promise<string | null> {
+  return getToken();
+}

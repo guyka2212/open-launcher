@@ -28,6 +28,7 @@ interface FormState {
   discordUrl: string;
   sourceUrl: string;
   sysReq: SysReq;
+  cloudSavePath: string;
 }
 
 /** <input type="datetime-local"> wants local time without a zone. */
@@ -53,6 +54,7 @@ function fromGame(g: CreatorGame): FormState {
     discordUrl: g.discordUrl ?? "",
     sourceUrl: g.sourceUrl ?? "",
     sysReq: g.sysReq ?? emptyReq(),
+    cloudSavePath: g.cloudSavePath ?? "",
   };
 }
 
@@ -73,6 +75,7 @@ function toPatch(f: FormState): GameUpdateInput {
     discordUrl: url(f.discordUrl),
     sourceUrl: url(f.sourceUrl),
     sysReq: hasReq ? f.sysReq : null,
+    cloudSavePath: f.cloudSavePath.trim() || null,
   };
 }
 
@@ -216,6 +219,12 @@ function StorePageForm({ game, save }: { game: CreatorGame; save: SaveMutation }
             {(id) => <TextInput id={id} type="url" value={f.sourceUrl} onChange={(e) => set("sourceUrl", e.target.value)} placeholder="https://github.com/…" />}
           </Field>
         </div>
+      </Card>
+
+      <Card title={t("cloudSaves.title")}>
+        <Field label={t("cloudSaves.folder")} hint={t("cloudSaves.folderHint")}>
+          {(id) => <TextInput id={id} className="font-mono" value={f.cloudSavePath} onChange={(e) => set("cloudSavePath", e.target.value)} placeholder="{documents}/My Games/Starfall/saves" maxLength={300} />}
+        </Field>
       </Card>
 
       <Card title={t("creator.sections.sysReq")}>

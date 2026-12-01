@@ -13,6 +13,7 @@ import { socialRoutes } from "./routes/social";
 import { communityRoutes } from "./routes/community";
 import { adminRoutes } from "./routes/admin";
 import { deviceRoutes } from "./routes/devices";
+import { extrasRoutes } from "./routes/extras";
 import { collectionRoutes, libraryRoutes, presenceRoutes, sharedCollectionRoutes } from "./routes/library";
 
 export function createApp(deps: Deps) {
@@ -79,6 +80,7 @@ export function createApp(deps: Deps) {
     .route("/", socialRoutes)
     .route("/", communityRoutes)
     .route("/", deviceRoutes)
+    .route("/", extrasRoutes)
     .route("/creator", creatorRoutes)
     .route("/media", mediaRoutes)
     .route("/admin", adminRoutes);

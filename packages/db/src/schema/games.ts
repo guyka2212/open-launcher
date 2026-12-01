@@ -47,6 +47,11 @@ export const games = sqliteTable(
     discordUrl: text("discord_url"),
     sourceUrl: text("source_url"),
     trailerYoutubeId: text("trailer_youtube_id"),
+    /**
+     * Where the game keeps its saves, for cloud sync. Starts with {documents}, {appdata},
+     * {localappdata}, {home} or {install}; null = no cloud saves.
+     */
+    cloudSavePath: text("cloud_save_path"),
     currentVersionId: text("current_version_id").references((): AnySQLiteColumn => gameVersions.id, {
       onDelete: "set null",
     }),

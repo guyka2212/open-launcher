@@ -10,6 +10,7 @@ import { isActive, useGames } from "../lib/games";
 import { formatBytes } from "../lib/format";
 import { isTauri } from "../lib/config";
 import { useUpdater } from "../lib/updater";
+import { Toaster } from "../lib/toast";
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -34,6 +35,7 @@ export function Layout() {
       </main>
       <StatusBar />
       <BottomNav />
+      <Toaster />
     </div>
   );
 }

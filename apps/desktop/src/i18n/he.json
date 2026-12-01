@@ -164,7 +164,8 @@
       "images": "תמונות",
       "versions": "גרסאות",
       "news": "חדשות",
-      "stats": "נתונים"
+      "stats": "נתונים",
+      "achievements": "הישגים"
     },
     "readyTitle": "מוכן לפרסום?",
     "liveTitle": "רשימת בדיקה לדף החנות",
@@ -596,5 +597,46 @@
     "online": "מחובר",
     "lastSeen": "נראה {{date}}",
     "noBuild": "אין גרסה למערכת הזו"
+  },
+  "achievements": {
+    "title": "הישגים",
+    "sdkGuide": "מדריך SDK",
+    "creatorHint": "המשחק פותח הישג על ידי שליחת שם ה-API שלו למשגר. במדריך ה-SDK יש קוד להעתקה.",
+    "apiName": "שם API",
+    "name": "שם",
+    "description": "תיאור",
+    "namePlaceholder": "ניצחון ראשון",
+    "descriptionPlaceholder": "לנצח במירוץ הראשון",
+    "hiddenLabel": "מוסתר עד שנפתח",
+    "unlocks_one": "שחקן אחד",
+    "unlocks_two": "{{count}} שחקנים",
+    "unlocks_other": "{{count}} שחקנים",
+    "remove": "הסרת ההישג",
+    "add": "הוספת הישג",
+    "unlocked": "הישג נפתח: {{name}}",
+    "progress": "{{done}} מתוך {{total}} נפתחו",
+    "percent": "{{pct}}% מהשחקנים",
+    "secret": "הישג מוסתר"
+  },
+  "cloudSaves": {
+    "title": "שמירות בענן",
+    "folder": "תיקיית השמירות",
+    "folderHint": "מתחילים ב-{documents}, ‏{appdata}, ‏{localappdata}, ‏{home} או {install}. אחרי כל סשן המשגר מעלה את התיקייה (עד 4MB) ומשחזר אותה במחשבים האחרים של השחקן. משאירים ריק כדי לכבות.",
+    "uploaded": "השמירה בענן עודכנה",
+    "uploadFailed": "העלאת השמירה לענן נכשלה",
+    "restored": "השמירה מהענן שוחזרה",
+    "from": "מ-{{name}}",
+    "downloadFailed": "לא הצלחנו להביא את השמירה מהענן"
+  },
+  "chat": {
+    "title": "צ'אט",
+    "noFriends": "מוסיפים חברים כדי לשוחח איתם.",
+    "you": "את/ה",
+    "sayHi": "להגיד שלום",
+    "pick": "בוחרים חבר/ה לשיחה.",
+    "empty": "אפשר להתחיל שיחה עם {{name}}.",
+    "placeholder": "כתיבת הודעה",
+    "send": "שליחה",
+    "message": "הודעה"
   }
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate, useOutletContext, useParams } from "react-router";
-import { ArrowLeft, BarChart3, CheckCircle2, Circle, ExternalLink, FileText, Image, Megaphone, Package, Trash2 } from "lucide-react";
+import { Trophy, ArrowLeft, BarChart3, CheckCircle2, Circle, ExternalLink, FileText, Image, Megaphone, Package, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import type { CreatorGame } from "@open-launcher/shared";
@@ -36,6 +36,7 @@ function Editor() {
     { to: "images", label: t("creator.tabs.images"), icon: Image },
     { to: "versions", label: t("creator.tabs.versions"), icon: Package },
     { to: "news", label: t("creator.tabs.news"), icon: Megaphone },
+    { to: "achievements", label: t("creator.tabs.achievements"), icon: Trophy },
     { to: "stats", label: t("creator.tabs.stats"), icon: BarChart3 },
   ];
 

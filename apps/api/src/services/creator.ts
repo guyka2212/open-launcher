@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray, sql } from "@open-launcher/db/orm";
 import {
+  achievements,
   gameMedia,
   games,
   gameStatsDaily,
@@ -129,6 +130,7 @@ function fieldValues(input: GameUpdateInput) {
   if (input.sourceUrl !== undefined) v.sourceUrl = input.sourceUrl;
   if (input.trailerUrl !== undefined) v.trailerYoutubeId = input.trailerUrl;
   if (input.releaseAt !== undefined) v.releaseAt = input.releaseAt;
+  if (input.cloudSavePath !== undefined) v.cloudSavePath = input.cloudSavePath;
   return v;
 }
 
@@ -246,7 +248,7 @@ export async function listCreatorGames(db: Db, ownerId: string): Promise<Creator
 export async function creatorGame(db: Db, gameId: string): Promise<CreatorGame> {
   const [g] = await db.select().from(games).where(eq(games.id, gameId)).limit(1);
   if (!g) throw notFound("Game not found");
-  const [media, tagRows, versions] = await Promise.all([
+  const [media, tagRows, versions, achRows] = await Promise.all([
     db
       .select({ id: gameMedia.id, type: gameMedia.type, url: gameMedia.url, width: gameMedia.width, height: gameMedia.height })
       .from(gameMedia)
@@ -259,6 +261,11 @@ export async function creatorGame(db: Db, gameId: string): Promise<CreatorGame> 
       .where(eq(gameTags.gameId, g.id))
       .orderBy(asc(tags.name)),
     listCreatorVersions(db, g),
+    db
+      .select()
+      .from(achievements)
+      .where(eq(achievements.gameId, g.id))
+      .orderBy(asc(achievements.sortOrder)),
   ]);
   const cover = media.find((m) => m.type === "cover")?.url ?? null;
   return {
@@ -274,10 +281,12 @@ export async function creatorGame(db: Db, gameId: string): Promise<CreatorGame> 
     discordUrl: g.discordUrl,
     sourceUrl: g.sourceUrl,
     trailerYoutubeId: g.trailerYoutubeId,
+    cloudSavePath: g.cloudSavePath,
     hiddenReason: g.hiddenReason,
     tags: tagRows.map((t) => t.name),
     media: media as MediaItem[],
     versions,
+    achievements: achRows.map((a) => ({ apiName: a.apiName, name: a.name, description: a.description, hidden: a.hidden, unlockCount: a.unlockCount })),
     publishIssues: publishIssues(g, media),
   };
 }

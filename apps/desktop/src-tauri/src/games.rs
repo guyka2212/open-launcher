@@ -191,6 +191,11 @@ fn emit(app: &AppHandle, state: &GamesState, p: Progress) {
 
 // ---------- commands ----------
 
+/// Install folder of an installed game (used to resolve "{install}" save paths).
+pub fn installed_dir(app: &AppHandle, game_id: &str) -> Option<PathBuf> {
+    read_manifest(app).into_iter().find(|g| g.game_id == game_id).map(|g| PathBuf::from(g.install_dir))
+}
+
 #[tauri::command]
 pub fn games_installed(app: AppHandle) -> Vec<InstalledGame> {
     read_manifest(&app)
@@ -349,7 +354,20 @@ pub fn games_launch(app: AppHandle, state: State<'_, GamesState>, game_id: Strin
 
     let mut cmd = launch_command(&target);
     cmd.current_dir(target.parent().unwrap_or(&dir));
-    let mut child = cmd.spawn().map_err(|e| format!("Couldn't start the game: {e}"))?;
+    // Achievements SDK: the game finds the launcher through these variables.
+    let sdk = crate::extras::start_sdk(&app, &game_id);
+    if let Some(s) = &sdk {
+        cmd.env("OPEN_LAUNCHER_SDK_URL", &s.url).env("OPEN_LAUNCHER_SDK_TOKEN", &s.token).env("OPEN_LAUNCHER_GAME_ID", &game_id);
+    }
+    let mut child = match cmd.spawn() {
+        Ok(c) => c,
+        Err(e) => {
+            if let Some(s) = &sdk {
+                s.stop();
+            }
+            return Err(format!("Couldn't start the game: {e}"));
+        }
+    };
 
     let started_at = now_ms();
     state.running.lock().unwrap().insert(game_id.clone(), started_at);
@@ -358,6 +376,9 @@ pub fn games_launch(app: AppHandle, state: State<'_, GamesState>, game_id: Strin
     let app2 = app.clone();
     std::thread::spawn(move || {
         let _ = child.wait();
+        if let Some(s) = sdk {
+            s.stop();
+        }
         let ended_at = now_ms();
         app2.state::<GamesState>().running.lock().unwrap().remove(&game_id);
         let _ = app2.emit("game://exited", GameRun { game_id, started_at, ended_at: Some(ended_at) });

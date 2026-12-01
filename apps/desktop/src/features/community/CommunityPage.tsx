@@ -8,6 +8,7 @@ import type { DeveloperSummary, FeedItem, FriendsView, UserSummary } from "@open
 import { Button, EmptyState, ErrorState, Skeleton } from "../../components/ui";
 import { TextInput, errorText } from "../../components/form";
 import { api } from "../../lib/api";
+import { ChatTab } from "./ChatTab";
 import { useAuth } from "../../lib/auth";
 import { formatDateTime, formatHours } from "../../lib/format";
 
@@ -44,6 +45,7 @@ export function CommunityPage() {
   const tabs = [
     { to: "/community", label: t("community.activity"), end: true },
     { to: "/community/friends", label: t("community.friends") },
+    { to: "/community/chat", label: t("chat.title") },
   ];
   return (
     <div className="mx-auto max-w-6xl px-6 py-8">
@@ -55,7 +57,7 @@ export function CommunityPage() {
         ))}
       </div>
       <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
-        <div className="min-w-0">{tab === "friends" ? <FriendsTab /> : <Feed />}</div>
+        <div className="min-w-0">{tab === "friends" ? <FriendsTab /> : tab === "chat" ? <ChatTab /> : <Feed />}</div>
         <FriendsSidebar />
       </div>
     </div>

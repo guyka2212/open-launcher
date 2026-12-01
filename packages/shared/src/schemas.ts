@@ -95,6 +95,18 @@ export function extractYoutubeId(input: string): string | null {
 
 export const tagNameSchema = z.string().trim().min(1).max(LIMITS.tagNameMax);
 
+/**
+ * Save folder for cloud saves: a placeholder for a known folder, then a path inside it,
+ * e.g. "{documents}/My Games/Starfall/saves". No ".." and no absolute paths.
+ */
+export const CLOUD_SAVE_ROOTS = ["{documents}", "{appdata}", "{localappdata}", "{home}", "{install}"] as const;
+export const cloudSavePathSchema = z
+  .string()
+  .trim()
+  .max(300)
+  .refine((p) => CLOUD_SAVE_ROOTS.some((r) => p === r || p.startsWith(`${r}/`)), "Start with {documents}, {appdata}, {localappdata}, {home} or {install}")
+  .refine((p) => !p.split(/[\\/]/).includes(".."), "\"..\" is not allowed");
+
 /** Editable game fields. No defaults here, so a PATCH only touches what it sends. */
 export const gameFieldsSchema = z.object({
   title: z.string().trim().min(1).max(LIMITS.titleMax),
@@ -112,6 +124,7 @@ export const gameFieldsSchema = z.object({
   tags: z.array(tagNameSchema).max(LIMITS.tagsMax),
   /** ISO date / ms timestamp, or null for "release as soon as it is published". */
   releaseAt: z.coerce.date().nullable(),
+  cloudSavePath: cloudSavePathSchema.nullable(),
 });
 export const gameCreateSchema = gameFieldsSchema.partial().required({ title: true });
 export const gameUpdateSchema = gameFieldsSchema
@@ -229,3 +242,25 @@ export const deviceBody = z.object({
 });
 export const remoteInstallBody = z.object({ deviceId: z.string().min(1).max(64), gameId: z.string().min(1).max(120) });
 export const remoteInstallPatch = z.object({ status: z.enum(["started", "done", "failed", "cancelled"]) });
+
+// ---------- chat ----------
+export const chatMessageBody = z.object({ body: z.string().trim().min(1).max(2000) });
+
+// ---------- achievements ----------
+export const achievementApiName = z.string().trim().min(1).max(64).regex(/^[A-Za-z0-9_.-]+$/, "Letters, numbers, _ . - only");
+export const achievementsBody = z.object({
+  achievements: z
+    .array(
+      z.object({
+        apiName: achievementApiName,
+        name: z.string().trim().min(1).max(80),
+        description: z.string().trim().max(300).default(""),
+        hidden: z.boolean().default(false),
+      }),
+    )
+    .max(200)
+    .refine((a) => new Set(a.map((x) => x.apiName)).size === a.length, "Each achievement needs a unique API name"),
+});
+
+/** Largest cloud save (zipped) we accept. */
+export const CLOUD_SAVE_MAX_BYTES = 4 * 1024 * 1024;

@@ -1,5 +1,6 @@
 mod auth;
 mod config;
+mod extras;
 mod games;
 mod settings;
 
@@ -120,7 +121,10 @@ pub fn run() {
             settings::settings_get,
             settings::settings_set,
             settings::games_dir_default,
-            settings::system_info
+            settings::system_info,
+            extras::saves_state,
+            extras::saves_upload,
+            extras::saves_download
         ])
         .run(tauri::generate_context!())
         .expect("error while running Open Launcher");

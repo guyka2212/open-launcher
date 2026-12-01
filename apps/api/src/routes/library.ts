@@ -78,6 +78,7 @@ export const libraryRoutes = new Hono<AppEnv>()
         releaseAt: g.releaseAt?.getTime() ?? null,
         isUpcoming: gameIsUpcoming(g, nowMs),
         available,
+        cloudSavePath: g.cloudSavePath,
         currentVersion: available && ver?.id ? { id: ver.id, version: ver.version } : null,
       };
     });

@@ -205,6 +205,8 @@ export interface LibraryItem {
   isUpcoming: boolean;
   /** False when the game was unpublished or hidden; installed copies still play. */
   available: boolean;
+  /** Save folder to sync, set by the developer (null = no cloud saves). */
+  cloudSavePath: string | null;
   currentVersion: { id: string; version: string } | null;
 }
 
@@ -347,4 +349,36 @@ export interface RemoteInstallView {
   createdAt: number;
   updatedAt: number;
   game: { id: string; slug: string; title: string; coverUrl: string | null };
+}
+
+export interface ChatMessage {
+  id: string;
+  fromMe: boolean;
+  body: string;
+  createdAt: number;
+  read: boolean;
+}
+
+export interface Conversation {
+  user: UserSummary;
+  last: ChatMessage | null;
+  unread: number;
+}
+
+export interface AchievementView {
+  apiName: string;
+  name: string;
+  description: string;
+  hidden: boolean;
+  /** Share of players who own the game and unlocked it, 0-100. */
+  percent: number;
+  /** Present when signed in. */
+  unlockedAt?: number | null;
+}
+
+export interface CloudSaveInfo {
+  sha256: string;
+  sizeBytes: number;
+  updatedAt: number;
+  deviceName: string;
 }

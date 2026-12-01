@@ -70,10 +70,12 @@ export interface CreatorGame extends CreatorGameSummary {
   discordUrl: string | null;
   sourceUrl: string | null;
   trailerYoutubeId: string | null;
+  cloudSavePath: string | null;
   hiddenReason: string | null;
   tags: string[];
   media: MediaItem[];
   versions: CreatorVersion[];
+  achievements: { apiName: string; name: string; description: string; hidden: boolean; unlockCount: number }[];
   /** Human-readable reasons the game can't be published yet (empty = ready). */
   publishIssues: string[];
 }

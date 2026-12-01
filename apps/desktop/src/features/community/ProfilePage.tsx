@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { Ban, Check, Gamepad2, Pencil, ThumbsDown, ThumbsUp, UserMinus, UserPlus } from "lucide-react";
+import { Ban, Check, Gamepad2, MessageCircle, Pencil, ThumbsDown, ThumbsUp, UserMinus, UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LIMITS, type ProfileView } from "@open-launcher/shared";
@@ -49,7 +49,14 @@ function Profile({ p }: { p: ProfileView }) {
           {p.friendState === "self" ? (
             <Button variant="secondary" onClick={() => setEditing((e) => !e)}><Pencil className="size-4" aria-hidden /> {t("profile.edit")}</Button>
           ) : status === "signed-in" ? (
-            <FriendButton p={p} />
+            <div className="flex gap-2">
+              {p.friendState === "friends" && (
+                <Link to={`/community/chat?with=${p.id}`} className="inline-flex h-10 items-center gap-2 rounded-md bg-surface-3 px-4 text-sm hover:bg-line">
+                  <MessageCircle className="size-4" aria-hidden /> {t("chat.message")}
+                </Link>
+              )}
+              <FriendButton p={p} />
+            </div>
           ) : null}
           {status === "signed-in" && p.friendState !== "self" && <ReportButton targetType="user" targetId={p.id} open={reporting} setOpen={setReporting} />}
         </div>

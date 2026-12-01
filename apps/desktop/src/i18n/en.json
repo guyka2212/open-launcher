@@ -161,7 +161,8 @@
       "images": "Images",
       "versions": "Versions",
       "news": "News",
-      "stats": "Stats"
+      "stats": "Stats",
+      "achievements": "Achievements"
     },
     "readyTitle": "Ready to publish?",
     "liveTitle": "Store page checklist",
@@ -588,5 +589,45 @@
     "online": "Online",
     "lastSeen": "seen {{date}}",
     "noBuild": "No build for this system"
+  },
+  "achievements": {
+    "title": "Achievements",
+    "sdkGuide": "SDK guide",
+    "creatorHint": "Your game unlocks an achievement by sending its API name to the launcher. See the SDK guide for code you can copy.",
+    "apiName": "API name",
+    "name": "Name",
+    "description": "Description",
+    "namePlaceholder": "First win",
+    "descriptionPlaceholder": "Win your first race",
+    "hiddenLabel": "Hidden until unlocked",
+    "unlocks_one": "{{count}} player",
+    "unlocks_other": "{{count}} players",
+    "remove": "Remove achievement",
+    "add": "Add achievement",
+    "unlocked": "Achievement unlocked: {{name}}",
+    "progress": "{{done}} of {{total}} unlocked",
+    "percent": "{{pct}}% of players",
+    "secret": "Hidden achievement"
+  },
+  "cloudSaves": {
+    "title": "Cloud saves",
+    "folder": "Save folder",
+    "folderHint": "Start with {documents}, {appdata}, {localappdata}, {home} or {install}. After each session the launcher uploads this folder (up to 4 MB) and restores it on the player's other computers. Leave empty to turn off.",
+    "uploaded": "Cloud save updated",
+    "uploadFailed": "Cloud save upload failed",
+    "restored": "Cloud save restored",
+    "from": "From {{name}}",
+    "downloadFailed": "Couldn't get your cloud save"
+  },
+  "chat": {
+    "title": "Chat",
+    "noFriends": "Add friends to chat with them.",
+    "you": "You",
+    "sayHi": "Say hi",
+    "pick": "Pick a friend to chat with.",
+    "empty": "Start your conversation with {{name}}.",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "message": "Message"
   }
 }

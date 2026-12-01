@@ -281,6 +281,7 @@ function offlineItems(installed: InstalledGame[]): LibraryItem[] {
     releaseAt: null,
     isUpcoming: false,
     available: false,
+    cloudSavePath: null,
     currentVersion: null,
   }));
 }

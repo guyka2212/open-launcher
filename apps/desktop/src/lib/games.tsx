@@ -3,7 +3,9 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useQueryClient } from "@tanstack/react-query";
 import type { DeviceView, DownloadInfo, LibraryItem, RemoteInstallView, UpdateInfo } from "@open-launcher/shared";
-import { api } from "./api";
+import { accessToken, api } from "./api";
+import { toast } from "./toast";
+import i18n from "../i18n";
 import { useAuth } from "./auth";
 import { canInstallLocally } from "./config";
 import { currentPlatform } from "./format";
@@ -84,6 +86,32 @@ const writeQueue = (q: QueuedSession[]) => {
   }
 };
 
+async function uploadSave(gameId: string, savePath: string) {
+  try {
+    const token = await accessToken();
+    if (!token) return;
+    const info = await invoke<{ name: string }>("system_info");
+    const uploaded = await invoke<boolean>("saves_upload", { gameId, savePath, token, deviceName: info.name });
+    if (uploaded) toast({ title: i18n.t("cloudSaves.uploaded") });
+  } catch (e) {
+    toast({ kind: "error", title: i18n.t("cloudSaves.uploadFailed"), body: String(e) });
+  }
+}
+
+/** Before launch: take the cloud save if it's newer and the local one hasn't changed since the last sync. */
+async function downloadSaveIfNewer(gameId: string, savePath: string) {
+  const token = await accessToken();
+  if (!token) return;
+  const cloud = await api<{ sha256: string; deviceName: string } | null>(`/library/${gameId}/cloud-save`);
+  if (!cloud) return;
+  const local = await invoke<{ contentSha: string | null; syncedSha: string | null }>("saves_state", { gameId, savePath });
+  if (cloud.sha256 === local.contentSha) return;
+  const localUnchanged = local.contentSha === null || local.contentSha === local.syncedSha;
+  if (!localUnchanged) return; // both changed: keep the local save; it uploads after this session
+  await invoke("saves_download", { gameId, savePath, token });
+  toast({ title: i18n.t("cloudSaves.restored"), body: cloud.deviceName ? i18n.t("cloudSaves.from", { name: cloud.deviceName }) : undefined });
+}
+
 export function GamesProvider({ children }: { children: ReactNode }) {
   const supported = canInstallLocally();
   const { status } = useAuth();
@@ -93,6 +121,8 @@ export function GamesProvider({ children }: { children: ReactNode }) {
   const [running, setRunning] = useState<Set<string>>(new Set());
   const [updates, setUpdates] = useState<Record<string, UpdateInfo>>({});
   const remoteByGame = useRef(new Map<string, string>());
+  /** Save folder of each running game, synced to the cloud when it exits. */
+  const savePathByGame = useRef(new Map<string, string>());
   const installedRef = useRef(installed);
   installedRef.current = installed;
   const signedIn = status === "signed-in";
@@ -143,7 +173,20 @@ export function GamesProvider({ children }: { children: ReactNode }) {
         setRunning((r) => new Set(r).add(e.payload.gameId));
         void api("/me/presence", { method: "PUT", body: { gameId: e.payload.gameId } }).catch(() => undefined);
       }),
+      listen<{ gameId: string; apiName: string }>("sdk://achievement", (e) => {
+        void api<{ newlyUnlocked: boolean; name: string; description: string }>(
+          `/games/${e.payload.gameId}/achievements/${encodeURIComponent(e.payload.apiName)}/unlock`,
+          { method: "POST" },
+        )
+          .then((r) => {
+            if (r.newlyUnlocked) toast({ kind: "achievement", title: i18n.t("achievements.unlocked", { name: r.name }), body: r.description });
+          })
+          .catch(() => undefined);
+      }),
       listen<GameRun>("game://exited", (e) => {
+        const savePath = savePathByGame.current.get(e.payload.gameId);
+        savePathByGame.current.delete(e.payload.gameId);
+        if (savePath) void uploadSave(e.payload.gameId, savePath);
         setRunning((r) => {
           const n = new Set(r);
           n.delete(e.payload.gameId);
@@ -276,6 +319,12 @@ export function GamesProvider({ children }: { children: ReactNode }) {
       install,
       checkUpdates,
       launch: async (gameId) => {
+        const lib = qc.getQueryData<LibraryItem[]>(["library"]);
+        const savePath = lib?.find((l) => l.gameId === gameId)?.cloudSavePath ?? null;
+        if (savePath && signedIn) {
+          await downloadSaveIfNewer(gameId, savePath).catch((e) => toast({ kind: "error", title: i18n.t("cloudSaves.downloadFailed"), body: String(e) }));
+          savePathByGame.current.set(gameId, savePath);
+        }
         await invoke("games_launch", { gameId });
       },
       uninstall: async (gameId) => {
@@ -303,7 +352,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
         });
       },
     }),
-    [supported, installed, jobs, running, updates, install, checkUpdates, refreshInstalled],
+    [supported, installed, jobs, running, updates, install, checkUpdates, refreshInstalled, qc, signedIn],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

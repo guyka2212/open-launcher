@@ -14,7 +14,8 @@
 - **Publishing:** any GitHub account can publish. Paste a GitHub release link, pick the file for each OS, upload a cover, header and screenshots, set a release date. Downloads stay locked until release day.
 - **Library:** install, play, update, verify and uninstall games; play time tracking (works offline); favorites, hidden games and collections you can share with a code.
 - **Downloads:** pause and resume, SHA-256 verification, safe extraction of `.zip` and `.tar.gz`, automatic or per-game updates.
-- **Community:** friends with "now playing", activity feed, profiles, reviews with helpful votes and developer replies, notifications.
+- **Community:** friends with "now playing", chat, activity feed, profiles, reviews with helpful votes and developer replies, notifications.
+- **Achievements and cloud saves:** games unlock achievements through a tiny local SDK ([guide](docs/achievements-sdk.md)); save folders sync between computers.
 - **Creators:** dashboard with daily stats (views, downloads, wishlists, play time), news posts to followers, patch notes.
 - **Moderation:** reports, hiding games and reviews, bans, featured order, audit log.
 - **Launcher:** tray icon, start at login, choose the games folder, self-update from GitHub Releases, English and Hebrew (right-to-left).

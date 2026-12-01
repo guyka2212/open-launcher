@@ -16,6 +16,7 @@ import { useAuth } from "../../lib/auth";
 import { PlayButton } from "../../components/PlayButton";
 import { RemoteInstallButton } from "../../components/RemoteInstallButton";
 import { ReviewActions, WriteReview } from "../../components/reviews";
+import { AchievementsSection } from "../../components/Achievements";
 import { useGame, useNews, useRelated, useReviews, useVersions } from "../../lib/queries";
 
 export function GamePage() {
@@ -77,6 +78,7 @@ function GameView({ game }: { game: GameDetail }) {
             <Markdown>{game.descriptionMd || game.shortDescription}</Markdown>
           </Section>
           {game.sysReq && <SystemRequirements game={game} />}
+          <AchievementsSection game={game} />
           <ReviewsSection game={game} />
         </div>
         <aside className="space-y-8">

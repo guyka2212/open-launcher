@@ -91,7 +91,8 @@
     "discord": "Discord",
     "source": "Source code",
     "notFound": "This game doesn't exist or isn't available.",
-    "wishlisted": "On your wishlist"
+    "wishlisted": "On your wishlist",
+    "inLibrary": "In your library"
   },
   "ageRatings": {
     "everyone": "Everyone",
@@ -117,7 +118,11 @@
     "s": "s"
   },
   "status": {
-    "noDownloads": "No active downloads"
+    "noDownloads": "No active downloads",
+    "downloading": "Downloading {{title}}",
+    "downloadingMany": "Downloading {{count}} games",
+    "updates_one": "{{count}} update available",
+    "updates_other": "{{count}} updates available"
   },
   "common": {
     "retry": "Try again",
@@ -300,5 +305,105 @@
         "playtimeMinutes": "Playtime"
       }
     }
+  },
+  "play": {
+    "play": "Play",
+    "install": "Install",
+    "download": "Download",
+    "running": "Running",
+    "downloading": "Downloading {{pct}}%",
+    "queued": "Queued",
+    "verifying": "Checking files",
+    "installing": "Installing",
+    "paused": "Paused",
+    "done": "Installed",
+    "error": "Failed",
+    "cancelled": "Cancelled",
+    "resume": "Resume",
+    "retry": "Try again",
+    "update": "Update to v{{version}}",
+    "runInstaller": "Run installer",
+    "noBuild": "No build for your system"
+  },
+  "downloads": {
+    "empty": "No downloads",
+    "emptyBody": "Games you install show up here.",
+    "desktopOnly": "Downloads work in the desktop app",
+    "desktopOnlyBody": "Install Open Launcher to download and play games.",
+    "active": "In progress",
+    "updates": "Updates",
+    "completed": "Completed",
+    "updateNow": "Update",
+    "dismiss": "Clear",
+    "pause": "Pause",
+    "cancel": "Cancel",
+    "eta": "{{time}} left"
+  },
+  "library": {
+    "signInTitle": "Sign in to see your library",
+    "signInBody": "Your games, play time and collections are saved to your account.",
+    "home": "Library home",
+    "search": "Search your games",
+    "filter": "Show",
+    "filters": {
+      "all": "All",
+      "installed": "Installed",
+      "favorites": "Favorites",
+      "hidden": "Hidden"
+    },
+    "favorites": "Favorites",
+    "noneMatch": "No games here.",
+    "newCollection": "New collection",
+    "collectionName": "Collection name",
+    "openShared": "Open a shared collection",
+    "shareCode": "Paste a share code",
+    "emptyTitle": "Your library is empty",
+    "emptyBody": "Games you get from the store land here.",
+    "browseStore": "Browse the store",
+    "recent": "Recently played",
+    "allGames_one": "All games ({{count}})",
+    "allGames_other": "All games ({{count}})",
+    "notInLibrary": "This game isn't in your library.",
+    "unavailable": "This game is no longer available in the store.",
+    "playtime": "Play time",
+    "lastPlayed": "Last played",
+    "never": "Never",
+    "size": "Size on disk",
+    "version": "Version",
+    "favorite": "Favorite",
+    "storePage": "Store page",
+    "more": "More options",
+    "updateAvailable": "Update v{{version}} is available",
+    "settings": "Settings",
+    "autoUpdate": "Updates",
+    "autoUpdateModes": {
+      "auto": "Update automatically",
+      "ask": "Ask me first",
+      "never": "Don't update"
+    },
+    "collections": "Collections",
+    "openFolder": "Open install folder",
+    "verify": "Verify files",
+    "verifyOk": "All {{count}} files are fine.",
+    "verifyBad": "{{missing}} missing and {{changed}} changed files. Reinstall to repair.",
+    "uninstall": "Uninstall",
+    "confirmUninstall": "Click again to delete the game files",
+    "hide": "Hide in library",
+    "unhide": "Show in library",
+    "remove": "Remove from library",
+    "confirmRemove": "Click again to remove",
+    "uninstallFirst": "Uninstall it first",
+    "collectionMissing": "Collection not found.",
+    "renameHint": "Double-click to rename",
+    "public": "Public",
+    "private": "Private",
+    "copyCode": "Copy share code",
+    "copyCodeHint": "Friends paste this code in Library > Open a shared collection",
+    "deleteCollection": "Delete",
+    "collectionEmpty": "Add games from a game's ... menu.",
+    "sharedBy": "Shared by {{name}}",
+    "copyToLibrary": "Add all to my library",
+    "copied_one": "Added {{count}} game to your library.",
+    "copied_other": "Added {{count}} games to your library."
   }
 }

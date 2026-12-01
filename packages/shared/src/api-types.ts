@@ -186,3 +186,48 @@ export interface NotificationView {
   game: { id: string; slug: string; title: string; coverUrl: string | null } | null;
   refId: string | null;
 }
+
+export interface LibraryItem {
+  gameId: string;
+  slug: string;
+  title: string;
+  coverUrl: string | null;
+  headerUrl: string | null;
+  platforms: Platform[];
+  developer: DeveloperSummary;
+  addedAt: number;
+  favorite: boolean;
+  hidden: boolean;
+  playtimeMinutes: number;
+  lastPlayedAt: number | null;
+  autoUpdate: "auto" | "ask" | "never";
+  releaseAt: number | null;
+  isUpcoming: boolean;
+  /** False when the game was unpublished or hidden; installed copies still play. */
+  available: boolean;
+  currentVersion: { id: string; version: string } | null;
+}
+
+export interface UpdateInfo {
+  gameId: string;
+  versionId: string;
+  version: string;
+  patchNotesMd: string;
+}
+
+export interface CollectionView {
+  id: string;
+  name: string;
+  description: string;
+  isPublic: boolean;
+  shareSlug: string;
+  gameIds: string[];
+  createdAt: number;
+}
+
+export interface PublicCollection {
+  name: string;
+  description: string;
+  owner: DeveloperSummary;
+  games: GameCard[];
+}

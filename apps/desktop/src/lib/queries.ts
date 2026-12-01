@@ -1,5 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type {
+  CollectionView,
+  LibraryItem,
   DeveloperPage,
   GameCard,
   GameDetail,
@@ -71,3 +73,12 @@ export const useVersions = (id: string | undefined) =>
 
 export const useDeveloper = (username: string) =>
   useQuery({ queryKey: ["developer", username], queryFn: () => api<DeveloperPage>(`/developers/${encodeURIComponent(username)}`) });
+
+export const useLibrary = (enabled = true) =>
+  useQuery({ queryKey: ["library"], queryFn: () => api<LibraryItem[]>("/library"), enabled });
+
+export const useCollections = (enabled = true) =>
+  useQuery({ queryKey: ["collections"], queryFn: () => api<CollectionView[]>("/collections"), enabled });
+
+export const useWishlist = (enabled = true) =>
+  useQuery({ queryKey: ["wishlist"], queryFn: () => api<GameCard[]>("/wishlist"), enabled });

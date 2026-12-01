@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
-import { Code2, Download, ExternalLink, Globe, Heart, Lock, Maximize2, MessageCircle, Play, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Code2, ExternalLink, Globe, Heart, Lock, Maximize2, MessageCircle, Play, ThumbsDown, ThumbsUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import type { GameDetail, ReviewView } from "@open-launcher/shared";
@@ -13,6 +13,7 @@ import { api, ApiError } from "../../lib/api";
 import { currentPlatform, formatBytes, formatDate, formatDateTime, formatHours, PLATFORM_LABEL } from "../../lib/format";
 import { openUrl } from "../../lib/open";
 import { useAuth } from "../../lib/auth";
+import { PlayButton } from "../../components/PlayButton";
 import { useGame, useNews, useRelated, useReviews, useVersions } from "../../lib/queries";
 
 export function GamePage() {
@@ -156,7 +157,8 @@ function ActionBox({ game }: { game: GameDetail }) {
           {build && <span>{t("game.sizeOnDisk")}: {formatBytes(build.sizeBytes)}</span>}
           {!game.isUpcoming && !build && <span className="text-mixed">{t("game.notOnYourOs", { os: PLATFORM_LABEL[os] })}</span>}
         </div>
-        <p className="mt-2 text-xs text-faint">{game.isUpcoming ? t("game.lockedHint") : t("game.actionsSoon")}</p>
+        {game.isUpcoming && <p className="mt-2 text-xs text-faint">{t("game.lockedHint")}</p>}
+        {!game.isUpcoming && game.viewer?.inLibrary && <p className="mt-2 text-xs text-accent">{t("game.inLibrary")}</p>}
       </div>
       {game.isUpcoming && game.releaseAt ? (
         <div className="flex items-center gap-4">
@@ -169,9 +171,10 @@ function ActionBox({ game }: { game: GameDetail }) {
           </div>
         </div>
       ) : (
-        <Button variant="primary" size="lg" disabled title={t("game.actionsSoon")}>
-          <Download className="size-5" aria-hidden /> {t("game.get")}
-        </Button>
+        <div className="flex items-start gap-2">
+          {!game.viewer?.inLibrary && <WishlistButton game={game} />}
+          <PlayButton game={{ id: game.id, slug: game.slug, title: game.title }} hasBuild={!!build} />
+        </div>
       )}
     </section>
   );

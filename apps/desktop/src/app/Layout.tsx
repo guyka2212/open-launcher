@@ -4,6 +4,8 @@ import { Download, LayoutDashboard, LogIn, LogOut, Plus, User } from "lucide-rea
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../lib/auth";
 import { Button } from "../components/ui";
+import { isActive, useGames } from "../lib/games";
+import { formatBytes } from "../lib/format";
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -119,10 +121,34 @@ function ProfileMenu() {
 
 function StatusBar() {
   const { t } = useTranslation();
+  const g = useGames();
+  const active = Object.values(g.jobs).filter((j) => isActive(j));
+  const first = active[0];
+  const received = active.reduce((n, j) => n + j.received, 0);
+  const total = active.reduce((n, j) => n + j.total, 0);
+  const speed = active.reduce((n, j) => n + j.bytesPerSec, 0);
+  const updates = Object.keys(g.updates).length;
   return (
-    <footer className="flex h-8 shrink-0 items-center gap-2 border-t border-line bg-surface px-4 text-xs text-faint">
+    <footer className="flex h-8 shrink-0 items-center gap-3 border-t border-line bg-surface px-4 text-xs text-faint">
       <Download className="size-3.5" aria-hidden />
-      <NavLink to="/downloads" className="hover:text-text">{t("status.noDownloads")}</NavLink>
+      <NavLink to="/downloads" className="flex min-w-0 items-center gap-3 hover:text-text">
+        {first ? (
+          <>
+            <span className="truncate text-muted">
+              {active.length > 1 ? t("status.downloadingMany", { count: active.length }) : t("status.downloading", { title: first.title })}
+            </span>
+            <span className="h-1 w-32 overflow-hidden rounded-full bg-surface-3">
+              <span className="block h-full bg-accent" style={{ width: `${total ? (received / total) * 100 : 0}%` }} />
+            </span>
+            {speed > 0 && <span>{formatBytes(speed)}/s</span>}
+          </>
+        ) : (
+          t("status.noDownloads")
+        )}
+      </NavLink>
+      {updates > 0 && (
+        <NavLink to="/downloads" className="ms-auto text-positive hover:underline">{t("status.updates", { count: updates })}</NavLink>
+      )}
     </footer>
   );
 }

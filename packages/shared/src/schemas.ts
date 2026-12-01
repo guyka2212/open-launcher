@@ -171,3 +171,27 @@ export const libraryPatchSchema = z
     autoUpdate: z.enum(AUTO_UPDATE_MODES).optional(),
   })
   .refine((v) => Object.keys(v).length > 0, "Nothing to update");
+
+export const playSessionInput = z
+  .object({
+    /** Client-generated id so re-sending after a network error doesn't double count. */
+    id: z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/),
+    gameId: z.string().min(1).max(64),
+    startedAt: z.number().int().positive(),
+    endedAt: z.number().int().positive(),
+  })
+  .refine((s) => s.endedAt >= s.startedAt, "endedAt must be after startedAt");
+export const playtimeBody = z.object({ sessions: z.array(playSessionInput).min(1).max(50) });
+
+export const updatesBody = z.object({
+  installed: z.array(z.object({ gameId: z.string().min(1).max(64), versionId: z.string().min(1).max(64) })).max(500),
+});
+
+export const collectionBody = z.object({
+  name: z.string().trim().min(1).max(LIMITS.collectionNameMax),
+  description: z.string().trim().max(500).optional(),
+  isPublic: z.boolean().optional(),
+});
+export const collectionGamesBody = z.object({ gameIds: z.array(z.string().min(1).max(64)).max(1000) });
+
+export const presenceBody = z.object({ gameId: z.string().min(1).max(64).nullable() });

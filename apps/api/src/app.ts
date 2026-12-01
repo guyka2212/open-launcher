@@ -10,6 +10,7 @@ import { storeRoutes } from "./routes/store";
 import { creatorRoutes } from "./routes/creator";
 import { mediaRoutes } from "./routes/media";
 import { socialRoutes } from "./routes/social";
+import { collectionRoutes, libraryRoutes, presenceRoutes, sharedCollectionRoutes } from "./routes/library";
 
 export function createApp(deps: Deps) {
   const app = new Hono<AppEnv>();
@@ -66,7 +67,11 @@ export function createApp(deps: Deps) {
       return c.json({ ok: true, time: c.get("deps").now() });
     })
     .route("/auth", authRoutes)
+    .route("/me/presence", presenceRoutes)
     .route("/me", meRoutes)
+    .route("/library", libraryRoutes)
+    .route("/collections", collectionRoutes)
+    .route("/c", sharedCollectionRoutes)
     .route("/", storeRoutes)
     .route("/", socialRoutes)
     .route("/creator", creatorRoutes)

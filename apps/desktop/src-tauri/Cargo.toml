@@ -19,7 +19,6 @@ base64 = "0.23.1"
 flate2 = "1.1.11"
 fs2 = "0.4.3"
 futures-util = "0.3.34"
-keyring = { version = "3.6.3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
 rand = "0.9.5"
 reqwest = { version = "0.13.3", features = ["json", "stream"] }
 serde = { version = "1.0.229", features = ["derive"] }
@@ -45,3 +44,6 @@ strip = true
 tauri-plugin-autostart = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+keyring = { version = "3.6.3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }

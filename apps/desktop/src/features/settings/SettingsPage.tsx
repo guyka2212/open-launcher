@@ -7,7 +7,7 @@ import { Button } from "../../components/ui";
 import { Card, Select, errorText } from "../../components/form";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
-import { isTauri, API_URL } from "../../lib/config";
+import { canInstallLocally, API_URL } from "../../lib/config";
 import { formatBytes } from "../../lib/format";
 import { useUpdater, type LauncherSettings } from "../../lib/updater";
 import { LANGUAGES, savedLanguage, setLanguage, type LanguageCode } from "../../i18n";
@@ -36,7 +36,7 @@ function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange
 
 export function SettingsPage() {
   const { t } = useTranslation();
-  const desktop = isTauri();
+  const desktop = canInstallLocally();
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-6 py-8">
       <h1 className="text-3xl font-semibold">{t("settings.title")}</h1>

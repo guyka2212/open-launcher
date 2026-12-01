@@ -73,6 +73,8 @@ pub fn run() {
         .manage(auth::AuthState::default())
         .manage(games::GamesState::default())
         .setup(|app| {
+            #[cfg(target_os = "android")]
+            auth::init_storage(app.handle());
             #[cfg(desktop)]
             {
                 setup_tray(app)?;
@@ -117,7 +119,8 @@ pub fn run() {
             games::games_launch,
             settings::settings_get,
             settings::settings_set,
-            settings::games_dir_default
+            settings::games_dir_default,
+            settings::system_info
         ])
         .run(tauri::generate_context!())
         .expect("error while running Open Launcher");

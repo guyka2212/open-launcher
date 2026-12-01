@@ -62,3 +62,30 @@ pub fn settings_set(app: AppHandle, settings: Settings) -> Result<Settings, Stri
 pub fn games_dir_default(app: AppHandle) -> Result<String, String> {
     crate::games::games_root(&app).map(|p| p.to_string_lossy().to_string())
 }
+
+#[derive(Serialize)]
+pub struct SystemInfo {
+    /// Computer name, used to label this device for remote installs.
+    pub name: String,
+    pub platform: &'static str,
+}
+
+#[tauri::command]
+pub fn system_info() -> SystemInfo {
+    let name = std::env::var("COMPUTERNAME")
+        .or_else(|_| std::env::var("HOSTNAME"))
+        .ok()
+        .or_else(|| fs::read_to_string("/etc/hostname").ok().map(|s| s.trim().to_string()))
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "My computer".into());
+    let platform = if cfg!(target_os = "windows") {
+        "windows"
+    } else if cfg!(target_os = "macos") {
+        "macos"
+    } else if cfg!(target_os = "android") {
+        "android"
+    } else {
+        "linux"
+    };
+    SystemInfo { name: name.chars().take(60).collect(), platform }
+}

@@ -97,3 +97,80 @@ jobs:
             - Linux: `chmod +x` the AppImage, or install the .deb / .rpm.
           releaseDraft: false
           prerelease: false
+
+  # Android app (store, library, social, remote install). Runs after the desktop builds so the
+  # GitHub release exists, then attaches the APK to it.
+  android:
+    name: Build Android
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      VITE_API_URL: ${{ vars.API_URL }}
+      OPEN_LAUNCHER_API_URL: ${{ vars.API_URL }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Install the Android NDK
+        run: |
+          sdkmanager --install "ndk;27.2.12479018"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Generate the Android project
+        working-directory: apps/desktop
+        run: pnpm tauri android init --ci
+
+      - name: Build APK
+        working-directory: apps/desktop
+        run: pnpm tauri android build --apk --target aarch64 --target armv7
+
+      # Sign with your release key when the ANDROID_KEYSTORE_BASE64 secret exists (same key every
+      # release, so updates install over the old app); otherwise sign with a throwaway debug key.
+      - name: Sign APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
+          UNSIGNED=$(find apps/desktop/src-tauri/gen/android -name "*-release-unsigned.apk" | head -1)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -f -p 4 "$UNSIGNED" aligned.apk
+          if [ -n "${KEYSTORE_B64:-}" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > release.jks
+            "$BT/apksigner" sign --ks release.jks --ks-pass env:KEYSTORE_PASSWORD --ks-key-alias "$KEY_ALIAS" --out "Open.Launcher_${VERSION}_android.apk" aligned.apk
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 is not set; signing the APK with a temporary key"
+            keytool -genkeypair -keystore temp.jks -storepass android -keypass android -alias temp -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Open Launcher"
+            "$BT/apksigner" sign --ks temp.jks --ks-pass pass:android --out "Open.Launcher_${VERSION}_android.apk" aligned.apk
+          fi
+          echo "APK=Open.Launcher_${VERSION}_android.apk" >> "$GITHUB_ENV"
+          echo "TAG=${{ github.ref_type == 'tag' && github.ref_name || '' }}" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Attach to the release
+        run: gh release upload "${TAG:-v$VERSION}" "$APK" --clobber --repo "$GITHUB_REPOSITORY"

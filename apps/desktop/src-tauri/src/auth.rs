@@ -17,7 +17,9 @@ use tauri_plugin_opener::OpenerExt;
 
 use crate::config::API_URL;
 
+#[cfg(not(target_os = "android"))]
 const KEYRING_SERVICE: &str = "org.openlauncher.app";
+#[cfg(not(target_os = "android"))]
 const KEYRING_USER: &str = "session";
 const LOGIN_TIMEOUT: Duration = Duration::from_secs(300);
 
@@ -61,24 +63,63 @@ fn http() -> reqwest::Client {
         .expect("http client")
 }
 
-// ---------- keychain ----------
+// ---------- session storage ----------
+// Desktop: the OS keychain. Android has no keychain backend in the keyring crate, so the session
+// goes to a file in the app's private data folder (only this app can read it).
+
+#[cfg(not(target_os = "android"))]
 fn keyring_entry() -> Result<keyring::Entry, String> {
     keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER).map_err(|e| format!("keychain: {e}"))
 }
 
+#[cfg(not(target_os = "android"))]
 fn load_saved() -> Option<Session> {
     let secret = keyring_entry().ok()?.get_password().ok()?;
     serde_json::from_str(&secret).ok()
 }
 
+#[cfg(not(target_os = "android"))]
 fn save(session: &Session) -> Result<(), String> {
     let json = serde_json::to_string(session).map_err(|e| e.to_string())?;
     keyring_entry()?.set_password(&json).map_err(|e| format!("keychain: {e}"))
 }
 
+#[cfg(not(target_os = "android"))]
 fn forget() {
     if let Ok(entry) = keyring_entry() {
         let _ = entry.delete_credential();
+    }
+}
+
+#[cfg(target_os = "android")]
+static SESSION_FILE: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+/// Android: remember where the private session file lives (called once at startup).
+#[cfg(target_os = "android")]
+pub fn init_storage(app: &AppHandle) {
+    use tauri::Manager;
+    if let Ok(dir) = app.path().app_data_dir() {
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = SESSION_FILE.set(dir.join("session.json"));
+    }
+}
+
+#[cfg(target_os = "android")]
+fn load_saved() -> Option<Session> {
+    let bytes = std::fs::read(SESSION_FILE.get()?).ok()?;
+    serde_json::from_slice(&bytes).ok()
+}
+
+#[cfg(target_os = "android")]
+fn save(session: &Session) -> Result<(), String> {
+    let path = SESSION_FILE.get().ok_or("storage not ready")?;
+    std::fs::write(path, serde_json::to_vec(session).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
+}
+
+#[cfg(target_os = "android")]
+fn forget() {
+    if let Some(p) = SESSION_FILE.get() {
+        let _ = std::fs::remove_file(p);
     }
 }
 

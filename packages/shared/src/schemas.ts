@@ -219,3 +219,13 @@ export const reportBody = z.object({
   reason: z.enum(REPORT_REASONS),
   details: z.string().trim().max(LIMITS.reportDetailsMax).default(""),
 });
+
+// ---------- devices & remote install ----------
+export const deviceBody = z.object({
+  /** Existing id from an earlier registration (kept in local storage). */
+  id: z.string().min(1).max(64).optional(),
+  name: z.string().trim().min(1).max(60),
+  platform: z.enum(PLATFORMS),
+});
+export const remoteInstallBody = z.object({ deviceId: z.string().min(1).max(64), gameId: z.string().min(1).max(120) });
+export const remoteInstallPatch = z.object({ status: z.enum(["started", "done", "failed", "cancelled"]) });

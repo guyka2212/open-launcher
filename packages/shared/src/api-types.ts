@@ -330,3 +330,21 @@ export interface AdminAction {
   createdAt: number;
   admin: DeveloperSummary;
 }
+
+export interface DeviceView {
+  id: string;
+  name: string;
+  platform: Platform;
+  lastSeenAt: number | null;
+  /** Seen in the last 10 minutes. */
+  online: boolean;
+}
+
+export interface RemoteInstallView {
+  id: string;
+  deviceId: string;
+  status: "pending" | "started" | "done" | "failed" | "cancelled";
+  createdAt: number;
+  updatedAt: number;
+  game: { id: string; slug: string; title: string; coverUrl: string | null };
+}

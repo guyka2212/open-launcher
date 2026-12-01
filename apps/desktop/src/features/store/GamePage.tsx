@@ -14,6 +14,7 @@ import { currentPlatform, formatBytes, formatDate, formatDateTime, formatHours, 
 import { openUrl } from "../../lib/open";
 import { useAuth } from "../../lib/auth";
 import { PlayButton } from "../../components/PlayButton";
+import { RemoteInstallButton } from "../../components/RemoteInstallButton";
 import { ReviewActions, WriteReview } from "../../components/reviews";
 import { useGame, useNews, useRelated, useReviews, useVersions } from "../../lib/queries";
 
@@ -175,6 +176,7 @@ function ActionBox({ game }: { game: GameDetail }) {
         <div className="flex items-start gap-2">
           {!game.viewer?.inLibrary && <WishlistButton game={game} />}
           <PlayButton game={{ id: game.id, slug: game.slug, title: game.title }} hasBuild={!!build} />
+          <RemoteInstallButton gameId={game.id} platforms={game.platforms} />
         </div>
       )}
     </section>

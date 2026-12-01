@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { listen } from "@tauri-apps/api/event";
-import { Download, LayoutDashboard, LogIn, LogOut, Plus, Settings, Shield, User, WifiOff } from "lucide-react";
+import { Download, Library, LayoutDashboard, LogIn, LogOut, Plus, Settings, Shield, Store, User, Users, WifiOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../lib/auth";
 import { Button } from "../components/ui";
@@ -33,6 +33,7 @@ export function Layout() {
         <Outlet />
       </main>
       <StatusBar />
+      <BottomNav />
     </div>
   );
 }
@@ -51,7 +52,7 @@ function TopNav() {
         <img src="/icon.svg" alt="" className="size-8" draggable={false} />
         <span className="hidden font-display text-lg font-semibold sm:inline">Open Launcher</span>
       </NavLink>
-      <nav className="flex h-full items-stretch gap-1">
+      <nav className="hidden h-full items-stretch gap-1 md:flex">
         {tabs.map((tab) => (
           <NavLink
             key={tab.to}
@@ -162,7 +163,7 @@ function StatusBar() {
   const launcher = useUpdater().state;
   const online = useOnline();
   return (
-    <footer className="flex h-8 shrink-0 items-center gap-3 border-t border-line bg-surface px-4 text-xs text-faint">
+    <footer className="hidden h-8 shrink-0 items-center gap-3 border-t border-line bg-surface px-4 text-xs text-faint md:flex">
       <Download className="size-3.5" aria-hidden />
       <NavLink to="/downloads" className="flex min-w-0 items-center gap-3 hover:text-text">
         {first ? (
@@ -201,4 +202,29 @@ function useOnline() {
     };
   }, []);
   return online;
+}
+
+/** Phone layout: app-style tab bar at the bottom. */
+function BottomNav() {
+  const { t } = useTranslation();
+  const tabs = [
+    { to: "/store", label: t("nav.store"), icon: Store },
+    { to: "/library", label: t("nav.library"), icon: Library },
+    { to: "/community", label: t("nav.community"), icon: Users },
+    { to: "/settings", label: t("nav.settings"), icon: Settings },
+  ];
+  return (
+    <nav className="flex shrink-0 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Main">
+      {tabs.map((tab) => (
+        <NavLink
+          key={tab.to}
+          to={tab.to}
+          className={({ isActive }) => `flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${isActive ? "text-accent" : "text-muted"}`}
+        >
+          <tab.icon className="size-5" aria-hidden />
+          {tab.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
 }

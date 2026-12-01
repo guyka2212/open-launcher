@@ -25,8 +25,9 @@
       { test: /\.deb$/i, label: "Debian / Ubuntu (.deb)" },
       { test: /\.rpm$/i, label: "Fedora / openSUSE (.rpm)" },
     ],
+    android: [{ test: /_android\.apk$|\.apk$/i, label: "APK (Android 7+)" }],
   };
-  const OS_LABEL = { windows: "Windows", macos: "macOS", linux: "Linux" };
+  const OS_LABEL = { windows: "Windows", macos: "macOS", linux: "Linux", android: "Android" };
 
   const mb = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
   const os = detectOs();

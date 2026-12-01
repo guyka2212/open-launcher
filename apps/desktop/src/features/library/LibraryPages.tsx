@@ -21,6 +21,7 @@ import { Card, Select, TextInput, errorText } from "../../components/form";
 import { GameCapsule } from "../../components/GameCapsule";
 import { Markdown } from "../../components/Markdown";
 import { PlayButton } from "../../components/PlayButton";
+import { RemoteInstallButton } from "../../components/RemoteInstallButton";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useGames } from "../../lib/games";
@@ -128,6 +129,7 @@ function LibraryGameView({ item, collections }: { item: LibraryItem; collections
         ) : (
           <span className="text-sm text-mixed">{t("library.unavailable")}</span>
         )}
+        {item.available && <RemoteInstallButton gameId={item.gameId} platforms={item.platforms} />}
         <Stat label={t("library.playtime")} value={formatHours(item.playtimeMinutes)} />
         <Stat label={t("library.lastPlayed")} value={item.lastPlayedAt ? formatDate(item.lastPlayedAt) : t("library.never")} />
         {installed && <Stat label={t("library.size")} value={formatBytes(installed.sizeBytes)} />}

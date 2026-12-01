@@ -580,5 +580,13 @@
     "makeAdmin": "Make moderator",
     "unban": "Unban",
     "noLog": "No moderation actions yet."
+  },
+  "remote": {
+    "button": "Install on my PC",
+    "sent": "Sent to {{name}}. The download starts in about a minute.",
+    "queued": "Queued for {{name}}. It installs the next time Open Launcher runs there.",
+    "online": "Online",
+    "lastSeen": "seen {{date}}",
+    "noBuild": "No build for this system"
   }
 }

@@ -83,7 +83,7 @@ function Sidebar({ items, collections, loading }: { items?: LibraryItem[]; colle
   const byId = new Map(visible.map((i) => [i.gameId, i]));
 
   return (
-    <aside className="flex w-72 shrink-0 flex-col border-e border-line bg-surface">
+    <aside className="hidden w-72 shrink-0 flex-col border-e border-line bg-surface md:flex">
       <div className="space-y-2 border-b border-line p-3">
         <NavLink to="/library" end className={({ isActive: a }) => `flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-semibold ${a ? "bg-surface-3" : "hover:bg-surface-2"}`}>
           <Library className="size-4" aria-hidden /> {t("library.home")}

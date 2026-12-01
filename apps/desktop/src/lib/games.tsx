@@ -2,10 +2,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useQueryClient } from "@tanstack/react-query";
-import type { DownloadInfo, LibraryItem, UpdateInfo } from "@open-launcher/shared";
+import type { DeviceView, DownloadInfo, LibraryItem, RemoteInstallView, UpdateInfo } from "@open-launcher/shared";
 import { api } from "./api";
 import { useAuth } from "./auth";
-import { isTauri } from "./config";
+import { canInstallLocally } from "./config";
 import { currentPlatform } from "./format";
 import { openUrl } from "./open";
 
@@ -85,13 +85,14 @@ const writeQueue = (q: QueuedSession[]) => {
 };
 
 export function GamesProvider({ children }: { children: ReactNode }) {
-  const supported = isTauri();
+  const supported = canInstallLocally();
   const { status } = useAuth();
   const qc = useQueryClient();
   const [installed, setInstalled] = useState<Record<string, InstalledGame>>({});
   const [jobs, setJobs] = useState<Record<string, Progress>>({});
   const [running, setRunning] = useState<Set<string>>(new Set());
   const [updates, setUpdates] = useState<Record<string, UpdateInfo>>({});
+  const remoteByGame = useRef(new Map<string, string>());
   const installedRef = useRef(installed);
   installedRef.current = installed;
   const signedIn = status === "signed-in";
@@ -122,6 +123,13 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     const unlisten = [
       listen<Progress>("install://progress", (e) => {
         setJobs((j) => ({ ...j, [e.payload.gameId]: e.payload }));
+        // Report back to the phone that asked for this install.
+        const remoteId = remoteByGame.current.get(e.payload.gameId);
+        const final = e.payload.phase === "done" ? "done" : e.payload.phase === "error" || e.payload.phase === "cancelled" ? "failed" : null;
+        if (remoteId && final) {
+          remoteByGame.current.delete(e.payload.gameId);
+          void api(`/remote-installs/${remoteId}`, { method: "PATCH", body: { status: final } }).catch(() => undefined);
+        }
       }),
       listen<InstalledGame>("install://installed", (e) => {
         setInstalled((m) => ({ ...m, [e.payload.gameId]: e.payload }));
@@ -210,6 +218,53 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     };
     // Re-run when the number of installed games changes (checkUpdates reads the list from a ref).
   }, [signedIn, installedCount, flushPlaytime]);
+
+  // This PC registers itself and picks up "install on my PC" requests sent from the phone app.
+  useEffect(() => {
+    if (!supported || !signedIn) return;
+    let deviceId: string | null = null;
+    let stopped = false;
+    const register = async () => {
+      const info = await invoke<{ name: string; platform: DeviceView["platform"] }>("system_info");
+      let saved: string | null = null;
+      try {
+        saved = localStorage.getItem("ol.deviceId");
+      } catch {
+        /* ignore */
+      }
+      const d = await api<DeviceView>("/devices", { method: "POST", body: { id: saved ?? undefined, name: info.name, platform: info.platform } });
+      deviceId = d.id;
+      try {
+        localStorage.setItem("ol.deviceId", d.id);
+      } catch {
+        /* ignore */
+      }
+    };
+    const poll = async () => {
+      if (stopped) return;
+      if (!deviceId) await register();
+      const queue = await api<RemoteInstallView[]>(`/devices/${deviceId}/remote-installs`);
+      for (const r of queue) {
+        await api(`/remote-installs/${r.id}`, { method: "PATCH", body: { status: "started" } });
+        if (installedRef.current[r.game.id]) {
+          await api(`/remote-installs/${r.id}`, { method: "PATCH", body: { status: "done" } });
+          continue;
+        }
+        remoteByGame.current.set(r.game.id, r.id);
+        await install({ id: r.game.id, slug: r.game.slug, title: r.game.title }).catch(async () => {
+          remoteByGame.current.delete(r.game.id);
+          await api(`/remote-installs/${r.id}`, { method: "PATCH", body: { status: "failed" } }).catch(() => undefined);
+        });
+      }
+    };
+    const tick = () => void poll().catch(() => undefined);
+    tick();
+    const t = window.setInterval(tick, 60_000);
+    return () => {
+      stopped = true;
+      window.clearInterval(t);
+    };
+  }, [supported, signedIn, install]);
 
   const value = useMemo<GamesState>(
     () => ({

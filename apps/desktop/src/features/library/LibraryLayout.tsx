@@ -6,9 +6,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { CollectionView, LibraryItem } from "@open-launcher/shared";
 import { Button, EmptyState, ErrorState, Skeleton } from "../../components/ui";
 import { TextInput, errorText } from "../../components/form";
-import { api } from "../../lib/api";
+import { api, ApiError } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
-import { isActive, useGames } from "../../lib/games";
+import { isActive, useGames, type InstalledGame } from "../../lib/games";
 import { useCollections, useLibrary } from "../../lib/queries";
 
 export type LibraryFilter = "all" | "installed" | "favorites" | "hidden";
@@ -23,6 +23,7 @@ export function LibraryLayout() {
   const { status, signIn } = useAuth();
   const signedIn = status === "signed-in";
   const lib = useLibrary(signedIn);
+  const games = useGames();
   const cols = useCollections(signedIn);
 
   if (status === "loading") return null;
@@ -36,13 +37,24 @@ export function LibraryLayout() {
       </div>
     );
   }
-  if (lib.error) return <ErrorState error={lib.error} onRetry={() => void lib.refetch()} />;
+  // Offline: show what's installed so games can still be played.
+  const offline = lib.error instanceof ApiError && lib.error.status === 0;
+  const items = lib.data ?? (offline ? offlineItems(Object.values(games.installed)) : undefined);
+  if (lib.error && !offline) return <ErrorState error={lib.error} onRetry={() => void lib.refetch()} />;
 
   return (
-    <div className="flex h-full min-h-0">
-      <Sidebar items={lib.data} collections={cols.data ?? []} loading={lib.isLoading} />
-      <div className="scroll-thin min-w-0 flex-1 overflow-y-auto">
-        {lib.data && <Outlet context={{ items: lib.data, collections: cols.data ?? [] } satisfies LibraryContext} />}
+    <div className="flex h-full min-h-0 flex-col">
+      {offline && (
+        <div className="flex items-center gap-3 border-b border-mixed/40 bg-mixed/10 px-4 py-2 text-sm text-mixed">
+          {t("library.offline")}
+          <button type="button" className="ms-auto underline" onClick={() => void lib.refetch()}>{t("common.retry")}</button>
+        </div>
+      )}
+      <div className="flex min-h-0 flex-1">
+        <Sidebar items={items} collections={cols.data ?? []} loading={lib.isLoading} />
+        <div className="scroll-thin min-w-0 flex-1 overflow-y-auto">
+          {items && <Outlet context={{ items, collections: cols.data ?? [] } satisfies LibraryContext} />}
+        </div>
       </div>
     </div>
   );
@@ -249,4 +261,26 @@ function OpenShared() {
       <TextInput autoFocus value={value} onChange={(e) => setValue(e.target.value)} onBlur={() => !value.trim() && setValue(null)} placeholder={t("library.shareCode")} aria-label={t("library.shareCode")} />
     </form>
   );
+}
+
+function offlineItems(installed: InstalledGame[]): LibraryItem[] {
+  return installed.map((g) => ({
+    gameId: g.gameId,
+    slug: g.slug,
+    title: g.title,
+    coverUrl: null,
+    headerUrl: null,
+    platforms: [],
+    developer: { id: "", username: "", displayName: "", avatarUrl: null },
+    addedAt: g.installedAt,
+    favorite: false,
+    hidden: false,
+    playtimeMinutes: 0,
+    lastPlayedAt: null,
+    autoUpdate: "never",
+    releaseAt: null,
+    isUpcoming: false,
+    available: false,
+    currentVersion: null,
+  }));
 }

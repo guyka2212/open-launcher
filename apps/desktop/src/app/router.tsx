@@ -10,6 +10,8 @@ import { CollectionPage, LibraryGame, LibraryHome, SharedCollectionPage } from "
 import { DownloadsPage } from "../features/downloads/DownloadsPage";
 import { CommunityPage } from "../features/community/CommunityPage";
 import { ProfilePage } from "../features/community/ProfilePage";
+import { SettingsPage } from "../features/settings/SettingsPage";
+import { AdminPage } from "../features/admin/AdminPage";
 import { CreatorHome } from "../features/creator/CreatorHome";
 import { CreatorGamePage } from "../features/creator/CreatorGamePage";
 import { StorePageTab } from "../features/creator/StorePageTab";
@@ -58,6 +60,9 @@ export const router = createHashRouter([
       { path: "community", element: <CommunityPage /> },
       { path: "community/:tab", element: <CommunityPage /> },
       { path: "profile/:username", element: <ProfilePage /> },
+      { path: "settings", element: <SettingsPage /> },
+      { path: "admin", element: <AdminPage /> },
+      { path: "admin/:tab", element: <AdminPage /> },
       { path: "downloads", element: <DownloadsPage /> },
       { path: "*", element: <Navigate to="/store" replace /> },
     ],

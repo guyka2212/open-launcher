@@ -56,3 +56,9 @@ pub fn settings_set(app: AppHandle, settings: Settings) -> Result<Settings, Stri
     fs::write(&file, serde_json::to_vec_pretty(&settings).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
     Ok(settings)
 }
+
+/// The games folder in use (the custom one, or the default) so Settings can show it.
+#[tauri::command]
+pub fn games_dir_default(app: AppHandle) -> Result<String, String> {
+    crate::games::games_root(&app).map(|p| p.to_string_lossy().to_string())
+}

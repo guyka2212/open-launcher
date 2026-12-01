@@ -12,6 +12,8 @@ export const envSchema = z.object({
   GITHUB_API_TOKEN: z.string().optional(),
   PUBLIC_API_URL: z.string().url(),
   ALLOWED_ORIGINS: z.string().default(""),
+  /** Comma-separated GitHub logins that become admins when they sign in. */
+  ADMIN_GITHUB_LOGINS: z.string().default(""),
 });
 export type Env = z.infer<typeof envSchema>;
 

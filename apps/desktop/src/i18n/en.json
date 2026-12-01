@@ -10,7 +10,9 @@
     "profile": "Profile",
     "browserOnly": "Sign-in works in the desktop app",
     "creator": "Creator dashboard",
-    "publish": "Publish a game"
+    "publish": "Publish a game",
+    "settings": "Settings",
+    "admin": "Moderation"
   },
   "store": {
     "home": "Home",
@@ -77,7 +79,6 @@
     "get": "Get",
     "wishlist": "Add to wishlist",
     "lockedHint": "Downloads unlock at release.",
-    "actionsSoon": "Installing and wishlists arrive in the next update.",
     "notOnYourOs": "No build for {{os}} yet.",
     "sizeOnDisk": "Download size",
     "helpful": "Helpful",
@@ -122,7 +123,9 @@
     "downloading": "Downloading {{title}}",
     "downloadingMany": "Downloading {{count}} games",
     "updates_one": "{{count}} update available",
-    "updates_other": "{{count}} updates available"
+    "updates_other": "{{count}} updates available",
+    "offline": "Offline",
+    "launcherUpdate": "Launcher v{{version}} is available"
   },
   "common": {
     "retry": "Try again",
@@ -131,14 +134,6 @@
     "cancel": "Cancel",
     "save": "Save",
     "close": "Close"
-  },
-  "soon": {
-    "library": "Your library",
-    "libraryBody": "Your games, collections and Play button land here in the next phase.",
-    "community": "Community",
-    "communityBody": "Profiles, friends and the activity feed are coming.",
-    "downloads": "Downloads",
-    "downloadsBody": "The download manager arrives with installing games."
   },
   "creator": {
     "title": "Creator dashboard",
@@ -404,7 +399,8 @@
     "sharedBy": "Shared by {{name}}",
     "copyToLibrary": "Add all to my library",
     "copied_one": "Added {{count}} game to your library.",
-    "copied_other": "Added {{count}} games to your library."
+    "copied_other": "Added {{count}} games to your library.",
+    "offline": "You're offline. Showing installed games; play time is saved and synced when you're back online."
   },
   "reviews": {
     "pickThumb": "Choose thumbs up or down",
@@ -501,5 +497,88 @@
     "block": "Block",
     "displayName": "Display name",
     "bio": "About me"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "systemLanguage": "Same as my system",
+    "launcher": "Launcher",
+    "installFolder": "Games folder",
+    "change": "Change",
+    "reset": "Use default",
+    "pickFolder": "Choose where games are installed",
+    "freeSpace": "{{size}} free.",
+    "folderHint": "New installs go here; installed games stay where they are.",
+    "closeToTray": "Keep running in the tray when closed",
+    "closeToTrayHint": "Downloads continue and friends see you online.",
+    "autostart": "Start Open Launcher when I sign in to my computer",
+    "startMinimized": "Start minimized in the tray",
+    "updates": "Launcher updates",
+    "autoCheck": "Check for updates automatically",
+    "checkNow": "Check now",
+    "installUpdate": "Install v{{version}} and restart",
+    "upToDate": "You have the latest version.",
+    "downloadingUpdate": "Downloading update… {{pct}}%",
+    "restarting": "Restarting…",
+    "account": "Account",
+    "signedInAs": "Signed in as @{{name}} with GitHub.",
+    "signOutEverywhere": "Sign out on all devices",
+    "about": "About",
+    "version": "Version",
+    "server": "Server",
+    "license": "Open Launcher is free and open source (MIT license)."
+  },
+  "admin": {
+    "only": "Only moderators can open this page.",
+    "title": "Moderation",
+    "stats": {
+      "users": "Users",
+      "games": "Games",
+      "published": "Published",
+      "openReports": "Open reports",
+      "reviews": "Reviews",
+      "newUsers7d": "New users (7 days)"
+    },
+    "tabs": {
+      "reports": "Reports",
+      "games": "Games",
+      "users": "Users",
+      "log": "Log"
+    },
+    "reportStatus": {
+      "open": "Open",
+      "resolved": "Resolved",
+      "dismissed": "Dismissed"
+    },
+    "noReports": "No reports here.",
+    "target": {
+      "game": "Game",
+      "review": "Review",
+      "user": "User"
+    },
+    "targetGone": "(deleted)",
+    "alreadyHidden": "already hidden",
+    "reportedBy": "reported by @{{name}}",
+    "hideGame": "Hide game",
+    "hideReview": "Hide review",
+    "ban": "Ban",
+    "markResolved": "Mark resolved",
+    "dismiss": "Dismiss",
+    "reason": "Reason (shown to the developer)",
+    "searchGames": "Search games or developers",
+    "game": "Game",
+    "owner": "Developer",
+    "status": "Status",
+    "featured": "Featured",
+    "hidden": "Hidden",
+    "unhide": "Unhide",
+    "featuredRank": "Featured position for {{title}}",
+    "featuredHint": "Featured position 1 shows first in the store carousel. Clear the box to remove.",
+    "searchUsers": "Search users",
+    "banned": "Banned",
+    "removeAdmin": "Remove moderator",
+    "makeAdmin": "Make moderator",
+    "unban": "Unban",
+    "noLog": "No moderation actions yet."
   }
 }

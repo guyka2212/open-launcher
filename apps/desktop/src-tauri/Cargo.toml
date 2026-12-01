@@ -25,8 +25,10 @@ reqwest = { version = "0.13.3", features = ["json", "stream"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 sha2 = "0.10.9"
-tauri = { version = "2.11.6", features = [] }
+tauri = { version = "2.11.6", features = ["tray-icon"] }
+tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2.5.5"
+tauri-plugin-process = "2"
 tar = "0.4.46"
 tiny_http = "0.12.0"
 url = "2.5.9"
@@ -38,3 +40,8 @@ lto = true
 opt-level = "s"
 panic = "abort"
 strip = true
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"

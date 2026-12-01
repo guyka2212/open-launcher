@@ -1,15 +1,25 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router";
-import { Download, LayoutDashboard, LogIn, LogOut, Plus, User } from "lucide-react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { listen } from "@tauri-apps/api/event";
+import { Download, LayoutDashboard, LogIn, LogOut, Plus, Settings, Shield, User, WifiOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../lib/auth";
 import { Button } from "../components/ui";
 import { NotificationsBell } from "../components/NotificationsBell";
 import { isActive, useGames } from "../lib/games";
 import { formatBytes } from "../lib/format";
+import { isTauri } from "../lib/config";
+import { useUpdater } from "../lib/updater";
 
 export function Layout() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  // The tray menu asks the window to open a page.
+  useEffect(() => {
+    if (!isTauri()) return;
+    const off = listen<string>("navigate", (e) => void navigate(e.payload));
+    return () => void off.then((f) => f());
+  }, [navigate]);
   const main = useRef<HTMLElement>(null);
   // Scroll to top on page change (the window doesn't scroll, <main> does).
   useEffect(() => {
@@ -101,6 +111,14 @@ function ProfileMenu() {
             <Link role="menuitem" to="/creator?new=1" onClick={() => setOpen(false)} className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-surface-3">
               <Plus className="size-4" aria-hidden /> {t("nav.publish")}
             </Link>
+            <Link role="menuitem" to="/settings" onClick={() => setOpen(false)} className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-surface-3">
+              <Settings className="size-4" aria-hidden /> {t("nav.settings")}
+            </Link>
+            {user.role === "admin" && (
+              <Link role="menuitem" to="/admin" onClick={() => setOpen(false)} className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-surface-3">
+                <Shield className="size-4" aria-hidden /> {t("nav.admin")}
+              </Link>
+            )}
             <div className="my-1 border-t border-line" />
             <button role="menuitem" type="button" onClick={() => void signOut()} className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-surface-3">
               <LogOut className="size-4" aria-hidden /> {t("nav.signOut")}
@@ -113,6 +131,9 @@ function ProfileMenu() {
 
   return (
     <div className="flex items-center gap-3">
+      <Link to="/settings" className="grid size-9 place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-text" aria-label={t("nav.settings")}>
+        <Settings className="size-5" aria-hidden />
+      </Link>
       {error && <span className="max-w-64 truncate text-xs text-negative" title={error}>{error}</span>}
       <Button
         variant="primary"
@@ -138,6 +159,8 @@ function StatusBar() {
   const total = active.reduce((n, j) => n + j.total, 0);
   const speed = active.reduce((n, j) => n + j.bytesPerSec, 0);
   const updates = Object.keys(g.updates).length;
+  const launcher = useUpdater().state;
+  const online = useOnline();
   return (
     <footer className="flex h-8 shrink-0 items-center gap-3 border-t border-line bg-surface px-4 text-xs text-faint">
       <Download className="size-3.5" aria-hidden />
@@ -156,9 +179,26 @@ function StatusBar() {
           t("status.noDownloads")
         )}
       </NavLink>
-      {updates > 0 && (
-        <NavLink to="/downloads" className="ms-auto text-positive hover:underline">{t("status.updates", { count: updates })}</NavLink>
-      )}
+      <span className="ms-auto flex items-center gap-4">
+        {!online && <span className="flex items-center gap-1 text-mixed"><WifiOff className="size-3.5" aria-hidden /> {t("status.offline")}</span>}
+        {updates > 0 && <NavLink to="/downloads" className="text-positive hover:underline">{t("status.updates", { count: updates })}</NavLink>}
+        {launcher.status === "available" && <NavLink to="/settings" className="text-accent hover:underline">{t("status.launcherUpdate", { version: launcher.version })}</NavLink>}
+      </span>
     </footer>
   );
+}
+
+function useOnline() {
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
+  return online;
 }

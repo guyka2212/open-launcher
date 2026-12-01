@@ -102,7 +102,7 @@ export const authRoutes = new Hono<AppEnv>()
           redirectUri: callbackUrl(env.PUBLIC_API_URL),
         });
         const profile = await deps.github.getProfile(ghToken);
-        const user = await upsertGithubUser(db, profile, nowMs);
+        const user = await upsertGithubUser(db, profile, nowMs, env.ADMIN_GITHUB_LOGINS);
         if (user.isBanned) return back({ error: "banned" });
 
         const code = randomToken(32);

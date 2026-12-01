@@ -14,11 +14,11 @@ export function formatBytes(bytes: number): string {
 
 export function formatDate(ms: number | null, locale?: string): string {
   if (ms === null) return "—";
-  return new Date(ms).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
+  return new Date(ms).toLocaleDateString(locale ?? uiLocale(), { year: "numeric", month: "short", day: "numeric" });
 }
 
 export function formatDateTime(ms: number, locale?: string): string {
-  return new Date(ms).toLocaleString(locale, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  return new Date(ms).toLocaleString(locale ?? uiLocale(), { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 export function formatHours(minutes: number): string {
@@ -27,7 +27,7 @@ export function formatHours(minutes: number): string {
 }
 
 export function compactNumber(n: number, locale?: string): string {
-  return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(n);
+  return new Intl.NumberFormat(locale ?? uiLocale(), { notation: "compact", maximumFractionDigits: 1 }).format(n);
 }
 
 export interface CountdownParts {
@@ -64,4 +64,9 @@ export function currentPlatform(): Platform {
   if (ua.includes("mac")) return "macos";
   if (ua.includes("linux")) return "linux";
   return "windows";
+}
+
+/** The UI language (set on <html lang>), so dates follow the app's language, not just the OS. */
+function uiLocale(): string | undefined {
+  return typeof document !== "undefined" && document.documentElement.lang ? document.documentElement.lang : undefined;
 }

@@ -275,3 +275,58 @@ export type FeedItem =
   | { kind: "review"; at: number; user: DeveloperSummary; game: { id: string; slug: string; title: string; coverUrl: string | null }; isPositive: boolean; body: string }
   | { kind: "published"; at: number; user: DeveloperSummary; game: { id: string; slug: string; title: string; coverUrl: string | null } }
   | { kind: "news"; at: number; user: DeveloperSummary; game: { id: string; slug: string; title: string; coverUrl: string | null }; title: string; postId: string };
+
+// ---------- admin ----------
+export interface AdminOverview {
+  users: number;
+  games: number;
+  published: number;
+  openReports: number;
+  reviews: number;
+  newUsers7d: number;
+}
+
+export interface AdminReport {
+  id: string;
+  targetType: "game" | "review" | "user";
+  targetId: string;
+  reason: string;
+  details: string;
+  status: "open" | "resolved" | "dismissed";
+  createdAt: number;
+  reporter: DeveloperSummary;
+  /** Short description of what was reported, with a link target. */
+  target: { label: string; slug?: string; username?: string; hidden: boolean; body?: string } | null;
+  resolutionNote: string | null;
+}
+
+export interface AdminGame {
+  id: string;
+  slug: string;
+  title: string;
+  status: "draft" | "published" | "unlisted";
+  isHidden: boolean;
+  hiddenReason: string | null;
+  featuredRank: number | null;
+  owner: DeveloperSummary;
+  downloadCount: number;
+  createdAt: number;
+}
+
+export interface AdminUser extends DeveloperSummary {
+  role: "user" | "admin";
+  isBanned: boolean;
+  banReason: string | null;
+  createdAt: number;
+  lastSeenAt: number | null;
+}
+
+export interface AdminAction {
+  id: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  reason: string | null;
+  createdAt: number;
+  admin: DeveloperSummary;
+}

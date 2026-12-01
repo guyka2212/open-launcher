@@ -6,6 +6,7 @@ import "./styles.css";
 import "./i18n";
 import { AuthProvider } from "./lib/auth";
 import { GamesProvider } from "./lib/games";
+import { UpdaterProvider } from "./lib/updater";
 import { ApiError } from "./lib/api";
 import { router } from "./app/router";
 
@@ -25,7 +26,9 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <GamesProvider>
-          <RouterProvider router={router} />
+          <UpdaterProvider>
+            <RouterProvider router={router} />
+          </UpdaterProvider>
         </GamesProvider>
       </AuthProvider>
     </QueryClientProvider>

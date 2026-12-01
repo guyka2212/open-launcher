@@ -4,7 +4,18 @@ import { LIMITS, newId, randomString } from "@open-launcher/shared";
 import type { GithubProfile } from "../lib/github-oauth";
 
 /** Finds the user linked to this GitHub account, or creates one. Refreshes avatar and username. */
-export async function upsertGithubUser(db: Db, gh: GithubProfile, nowMs: number) {
+export async function upsertGithubUser(db: Db, gh: GithubProfile, nowMs: number, adminLogins = "") {
+  const u = await upsertUser(db, gh, nowMs);
+  // Bootstrap admins from config (ADMIN_GITHUB_LOGINS="alice,bob"); never demotes anyone.
+  const admins = adminLogins.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  if (u.role !== "admin" && admins.includes(gh.login.toLowerCase())) {
+    await db.update(users).set({ role: "admin" }).where(eq(users.id, u.id));
+    return { ...u, role: "admin" as const };
+  }
+  return u;
+}
+
+async function upsertUser(db: Db, gh: GithubProfile, nowMs: number) {
   const providerAccountId = String(gh.id);
   const [link] = await db
     .select({ userId: oauthAccounts.userId })

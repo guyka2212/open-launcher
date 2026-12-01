@@ -37,9 +37,27 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
     "category": "Game",
     "shortDescription": "Free, open-source game launcher and store",
-    "copyright": "MIT License"
+    "copyright": "MIT License",
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDc2MDJGMjFDOEQ3RTQwN0YKUldSL1FINk5IUElDZHZJeW1wNXQxUllPczIwSjA3VC9XS29vMWhCMTkxcWRiaWZBeDlQSXdENVQK",
+      "endpoints": [
+        "https://github.com/guyka2212/open-launcher/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

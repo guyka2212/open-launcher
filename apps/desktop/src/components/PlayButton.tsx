@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { AlertTriangle, Download, Loader2, Pause, Play, RefreshCw, Square } from "lucide-react";
+import { AlertTriangle, Download, FolderSearch, Loader2, Pause, Play, RefreshCw, Square } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "./ui";
 import { useAuth } from "../lib/auth";
@@ -42,7 +42,13 @@ export function PlayButton({
   };
 
   let button;
-  if (g.running.has(game.id)) {
+  if (g.settingUp.has(game.id)) {
+    button = (
+      <Button size={size} variant="secondary" disabled className="min-w-36">
+        <Loader2 className="size-4 animate-spin" aria-hidden /> {t("play.settingUp")}
+      </Button>
+    );
+  } else if (g.running.has(game.id)) {
     button = (
       <Button size={size} variant="secondary" disabled className="border border-accent text-accent">
         <Square className="size-4 fill-current" aria-hidden /> {t("play.running")}
@@ -74,7 +80,7 @@ export function PlayButton({
   } else if (installed) {
     button = (
       <Button size={size} variant="primary" loading={busy} onClick={() => void run(() => g.launch(game.id))} className="min-w-36">
-        <Play className="size-5 fill-current" aria-hidden /> {installed.kind === "installer" ? t("play.runInstaller") : t("play.play")}
+        <Play className="size-5 fill-current" aria-hidden /> {installed.kind === "installer" ? t("play.runInstaller") : installed.kind === "setup" ? t("play.setUpAndPlay") : t("play.play")}
       </Button>
     );
   } else if (!hasBuild) {
@@ -99,9 +105,18 @@ export function PlayButton({
   }
 
   const shownError = error ?? (job?.phase === "error" ? job.error : null);
+  const locating = installed && g.needsLocate.has(game.id);
   return (
     <div className={`flex flex-col items-start gap-1 ${className}`}>
       {button}
+      {locating && (
+        <div className="flex max-w-80 flex-col items-start gap-1">
+          <p className="text-xs text-muted">{t("play.locateHint")}</p>
+          <Button size="md" variant="secondary" onClick={() => void run(() => g.locate(game.id))}>
+            <FolderSearch className="size-4" aria-hidden /> {t("play.locate")}
+          </Button>
+        </div>
+      )}
       {shownError && <p className="max-w-80 text-xs text-negative">{shownError}</p>}
     </div>
   );

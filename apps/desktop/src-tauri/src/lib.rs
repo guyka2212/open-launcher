@@ -3,6 +3,7 @@ mod config;
 mod extras;
 mod games;
 mod settings;
+mod setup;
 
 use tauri::{Emitter, Manager};
 
@@ -119,6 +120,8 @@ pub fn run() {
             games::games_verify,
             games::games_open_folder,
             games::games_launch,
+            games::games_set_executable,
+            games::games_setups,
             settings::settings_get,
             settings::settings_set,
             settings::games_dir_default,

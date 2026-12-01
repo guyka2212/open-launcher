@@ -3,7 +3,9 @@
 //! - Downloads stream to `<games>/.downloads/<game>-<version>.part`, resume with HTTP Range after a
 //!   pause or a crash, and are checked against the release's SHA-256 when GitHub provides one.
 //! - Archives (.zip, .tar.gz) are extracted with path-traversal protection; single files
-//!   (.exe, .AppImage, raw binaries) are copied in; installers (.msi, .dmg) are kept and opened.
+//!   (.exe, .AppImage, raw binaries) are copied in; installers (.dmg, .apk) are kept and opened.
+//! - Setup programs (an .exe made by Inno Setup, NSIS and the like, or an .msi on Windows) run once;
+//!   the launcher then finds the installed game and starts it from there (see `setup.rs`).
 //! - `installed.json` in the app data folder records what is installed and where.
 //! - Launching tracks the process so the webview can record play sessions.
 
@@ -67,13 +69,32 @@ pub struct InstalledGame {
     pub install_dir: String,
     /// Relative to install_dir.
     pub launch_path: String,
-    /// "app" runs launch_path; "installer" opens it with the OS (msi, dmg).
+    /// "app" runs launch_path; "installer" opens it with the OS (dmg, apk); "setup" runs the setup
+    /// once and becomes "external": a game installed outside our folder, at install_dir.
     pub kind: String,
     pub size_bytes: u64,
     pub installed_at: u64,
     /// (relative path, size) of every installed file, for "Verify files".
     #[serde(default)]
     pub files: Vec<(String, u64)>,
+    /// Our folder holding the downloaded setup file, once the game lives elsewhere.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub setup_dir: Option<String>,
+    /// The game's own uninstaller (from Windows' list of installed programs).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub uninstall_cmd: Option<String>,
+    /// The creator's launch file name, used to pick the right .exe after setup.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub launch_hint: Option<String>,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SetupEvent {
+    game_id: String,
+    /// running | done | locate | error
+    phase: String,
+    error: Option<String>,
 }
 
 #[derive(Clone, Serialize)]
@@ -118,6 +139,7 @@ struct Job {
 pub struct GamesState {
     jobs: Mutex<HashMap<String, Job>>,
     running: Mutex<HashMap<String, u64>>,
+    setups: Mutex<std::collections::HashSet<String>>,
     manifest_lock: Mutex<()>,
 }
 
@@ -301,12 +323,20 @@ pub fn games_uninstall(app: AppHandle, state: State<'_, GamesState>, game_id: St
     let Some(pos) = games.iter().position(|g| g.game_id == game_id) else { return Ok(()) };
     let g = games.remove(pos);
     let root = games_root(&app)?;
-    let dir = PathBuf::from(&g.install_dir);
+    if g.kind == "external" {
+        // The game lives outside our folder: its own uninstaller removes it.
+        if let Some(cmd) = &g.uninstall_cmd {
+            let (prog, args) = crate::setup::split_command(cmd);
+            crate::setup::shell_run(&prog, &args, false).map_err(|e| format!("Couldn't start the uninstaller: {e}"))?;
+        }
+    }
     // Only ever delete folders inside our games folder.
-    if dir.starts_with(&root) && dir != root {
-        if let Err(e) = fs::remove_dir_all(&dir) {
-            if e.kind() != io::ErrorKind::NotFound {
-                return Err(format!("Couldn't delete the game files: {e}"));
+    for dir in [Some(g.install_dir.clone()), g.setup_dir.clone()].into_iter().flatten().map(PathBuf::from) {
+        if dir.starts_with(&root) && dir != root {
+            if let Err(e) = fs::remove_dir_all(&dir) {
+                if e.kind() != io::ErrorKind::NotFound {
+                    return Err(format!("Couldn't delete the game files: {e}"));
+                }
             }
         }
     }
@@ -317,6 +347,10 @@ pub fn games_uninstall(app: AppHandle, state: State<'_, GamesState>, game_id: St
 pub fn games_verify(app: AppHandle, game_id: String) -> Result<VerifyResult, String> {
     let g = read_manifest(&app).into_iter().find(|g| g.game_id == game_id).ok_or("Not installed")?;
     let dir = PathBuf::from(&g.install_dir);
+    if g.kind == "external" {
+        let ok = dir.join(&g.launch_path).is_file();
+        return Ok(VerifyResult { ok, checked: 1, missing: usize::from(!ok), changed: 0 });
+    }
     let (mut missing, mut changed) = (0, 0);
     for (rel, size) in &g.files {
         match fs::metadata(dir.join(rel)) {
@@ -336,9 +370,17 @@ pub fn games_open_folder(app: AppHandle, game_id: String) -> Result<(), String> 
 
 #[tauri::command]
 pub fn games_launch(app: AppHandle, state: State<'_, GamesState>, game_id: String) -> Result<(), String> {
+    launch(&app, &state, game_id)
+}
+
+fn launch(app: &AppHandle, state: &GamesState, game_id: String) -> Result<(), String> {
+    let app = app.clone();
     let g = read_manifest(&app).into_iter().find(|g| g.game_id == game_id).ok_or("Not installed")?;
     if state.running.lock().unwrap().contains_key(&game_id) {
         return Err("already_running".into());
+    }
+    if state.setups.lock().unwrap().contains(&game_id) {
+        return Err("setup_running".into());
     }
     let dir = PathBuf::from(&g.install_dir);
     let rel = safe_relative(&g.launch_path).ok_or("Invalid launch path")?;
@@ -347,8 +389,13 @@ pub fn games_launch(app: AppHandle, state: State<'_, GamesState>, game_id: Strin
         return Err("The game's files are missing. Verify or reinstall it.".into());
     }
 
+    // A setup program (also one installed before setups were detected): run it once, then play.
+    if cfg!(windows) && (g.kind == "setup" || (g.kind == "app" && crate::setup::is_setup_exe(&target))) {
+        return start_setup(&app, state, g, target);
+    }
+
     if g.kind == "installer" {
-        // msi / dmg: hand it to the OS. No play time tracking for installers.
+        // dmg / apk: hand it to the OS. No play time tracking for installers.
         return app.opener().open_path(target.to_string_lossy().to_string(), None::<&str>).map_err(|e| e.to_string());
     }
 
@@ -384,6 +431,104 @@ pub fn games_launch(app: AppHandle, state: State<'_, GamesState>, game_id: Strin
         let _ = app2.emit("game://exited", GameRun { game_id, started_at, ended_at: Some(ended_at) });
     });
     Ok(())
+}
+
+// ---------- setup programs ----------
+
+fn setup_event(app: &AppHandle, game_id: &str, phase: &str, error: Option<String>) {
+    let _ = app.emit("game://setup", SetupEvent { game_id: game_id.into(), phase: phase.into(), error });
+}
+
+/// Records the program a setup installed (now or earlier) as the game: kind "external".
+/// Returns false when its folder or .exe can't be found.
+fn adopt_program(app: &AppHandle, game_id: &str, p: &crate::setup::Program) -> Result<bool, String> {
+    let state = app.state::<GamesState>();
+    let _guard = state.manifest_lock.lock().unwrap();
+    let mut games = read_manifest(app);
+    let Some(g) = games.iter_mut().find(|g| g.game_id == game_id) else { return Err("Not installed".into()) };
+    let Some(dir) = crate::setup::program_dir(p) else { return Ok(false) };
+    let Some(exe) = crate::setup::find_game_exe(&dir, g.launch_hint.as_deref(), &g.title, p.icon.as_deref()) else {
+        return Ok(false);
+    };
+    let Ok(rel) = exe.strip_prefix(&dir) else { return Ok(false) };
+    if g.setup_dir.is_none() {
+        g.setup_dir = Some(g.install_dir.clone());
+    }
+    g.install_dir = dir.to_string_lossy().to_string();
+    g.launch_path = rel.to_string_lossy().to_string();
+    g.kind = "external".into();
+    g.uninstall_cmd = p.uninstall.clone();
+    g.files.clear();
+    write_manifest(app, &games)?;
+    Ok(true)
+}
+
+fn start_setup(app: &AppHandle, state: &GamesState, g: InstalledGame, setup_file: PathBuf) -> Result<(), String> {
+    let file_name = setup_file.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    // Installed by an earlier run of this setup: adopt it without running the setup again.
+    let programs = crate::setup::installed_programs();
+    let before: Vec<String> = programs.iter().map(|p| p.key.clone()).collect();
+    if let Some(p) = crate::setup::pick_program(&before, &programs, &g.title, &file_name, Some(&g.version)) {
+        if adopt_program(app, &g.game_id, p)? {
+            setup_event(app, &g.game_id, "done", None);
+            return launch(app, state, g.game_id);
+        }
+    }
+
+    state.setups.lock().unwrap().insert(g.game_id.clone());
+    setup_event(app, &g.game_id, "running", None);
+    let app2 = app.clone();
+    std::thread::spawn(move || {
+        let id = g.game_id.clone();
+        let result = crate::setup::shell_run(&setup_file.to_string_lossy(), "", true);
+        let state = app2.state::<GamesState>();
+        state.setups.lock().unwrap().remove(&id);
+        if let Err(e) = result {
+            setup_event(&app2, &id, "error", Some(format!("Couldn't run the setup: {e}")));
+            return;
+        }
+        let after = crate::setup::installed_programs();
+        let adopted = crate::setup::pick_program(&before, &after, &g.title, &file_name, None).map(|p| adopt_program(&app2, &id, p));
+        match adopted {
+            Some(Ok(true)) => {
+                setup_event(&app2, &id, "done", None);
+                if let Err(e) = launch(&app2, &state, id.clone()) {
+                    setup_event(&app2, &id, "error", Some(e));
+                }
+            }
+            Some(Err(e)) => setup_event(&app2, &id, "error", Some(e)),
+            _ => setup_event(&app2, &id, "locate", None),
+        }
+    });
+    Ok(())
+}
+
+/// The player points at the game's .exe when the launcher can't find it after setup.
+#[tauri::command]
+pub fn games_set_executable(app: AppHandle, state: State<'_, GamesState>, game_id: String, path: String) -> Result<(), String> {
+    let exe = PathBuf::from(&path);
+    let is_program = exe.is_file() && (!cfg!(windows) || exe.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe")));
+    if !is_program {
+        return Err("Pick the game's .exe file".into());
+    }
+    let dir = exe.parent().ok_or("Invalid path")?.to_path_buf();
+    let _guard = state.manifest_lock.lock().unwrap();
+    let mut games = read_manifest(&app);
+    let g = games.iter_mut().find(|g| g.game_id == game_id).ok_or("Not installed")?;
+    if g.setup_dir.is_none() && g.kind != "external" {
+        g.setup_dir = Some(g.install_dir.clone());
+    }
+    g.install_dir = dir.to_string_lossy().to_string();
+    g.launch_path = exe.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    g.kind = "external".into();
+    g.files.clear();
+    write_manifest(&app, &games)
+}
+
+/// Games whose setup program is running right now.
+#[tauri::command]
+pub fn games_setups(state: State<'_, GamesState>) -> Vec<String> {
+    state.setups.lock().unwrap().iter().cloned().collect()
 }
 
 fn launch_command(target: &Path) -> std::process::Command {
@@ -573,9 +718,10 @@ async fn run_job(app: &AppHandle, req: &InstallRequest, flag: &AtomicU8, p: &mut
         write_manifest(&app2, &games)?;
         // An update replaces the previous version's folder.
         if let Some(old) = old {
-            let dir = PathBuf::from(&old.install_dir);
-            if dir.as_path() != Path::new(&installed.install_dir) && dir.starts_with(&root) && dir != root {
-                let _ = fs::remove_dir_all(dir);
+            for dir in [Some(old.install_dir.clone()), old.setup_dir.clone()].into_iter().flatten().map(PathBuf::from) {
+                if dir.as_path() != Path::new(&installed.install_dir) && dir.starts_with(&root) && dir != root {
+                    let _ = fs::remove_dir_all(dir);
+                }
             }
         }
     }
@@ -622,6 +768,10 @@ fn install_files(root: &Path, part: &Path, req: &InstallRequest) -> Result<Insta
             extract_tar_gz(part, &dir)?;
             (find_launch(&dir, d.launch_executable.as_deref())?, "app")
         }
+        "msi" if cfg!(windows) => {
+            fs::copy(part, dir.join(&file_name)).map_err(|e| e.to_string())?;
+            (file_name.clone(), "setup")
+        }
         "msi" | "dmg" | "apk" => {
             fs::copy(part, dir.join(&file_name)).map_err(|e| e.to_string())?;
             (file_name.clone(), "installer")
@@ -631,7 +781,7 @@ fn install_files(root: &Path, part: &Path, req: &InstallRequest) -> Result<Insta
             let target = dir.join(&file_name);
             fs::copy(part, &target).map_err(|e| e.to_string())?;
             make_executable(&target);
-            (file_name.clone(), "app")
+            (file_name.clone(), if crate::setup::is_setup_exe(&target) { "setup" } else { "app" })
         }
     };
 
@@ -651,6 +801,9 @@ fn install_files(root: &Path, part: &Path, req: &InstallRequest) -> Result<Insta
         size_bytes,
         installed_at: now_ms(),
         files,
+        setup_dir: None,
+        uninstall_cmd: None,
+        launch_hint: d.launch_executable.clone(),
     })
 }
 

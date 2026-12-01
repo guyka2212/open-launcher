@@ -20,7 +20,8 @@ export interface InstalledGame {
   archiveType: string;
   installDir: string;
   launchPath: string;
-  kind: "app" | "installer";
+  /** "setup" runs a setup program once; "external" is a game a setup installed outside our folder. */
+  kind: "app" | "installer" | "setup" | "external";
   sizeBytes: number;
   installedAt: number;
 }
@@ -46,9 +47,15 @@ interface GamesState {
   installed: Record<string, InstalledGame>;
   jobs: Record<string, Progress>;
   running: Set<string>;
+  /** Games whose setup program is running. */
+  settingUp: Set<string>;
+  /** Games whose setup finished but the launcher couldn't find the game's .exe. */
+  needsLocate: Set<string>;
   updates: Record<string, UpdateInfo>;
   install: (game: { id: string; slug: string; title: string }) => Promise<void>;
   launch: (gameId: string) => Promise<void>;
+  /** Asks the player for the game's .exe; resolves false when they cancel. */
+  locate: (gameId: string) => Promise<boolean>;
   uninstall: (gameId: string) => Promise<void>;
   verify: (gameId: string) => Promise<{ ok: boolean; checked: number; missing: number; changed: number }>;
   openFolder: (gameId: string) => Promise<void>;
@@ -119,6 +126,8 @@ export function GamesProvider({ children }: { children: ReactNode }) {
   const [installed, setInstalled] = useState<Record<string, InstalledGame>>({});
   const [jobs, setJobs] = useState<Record<string, Progress>>({});
   const [running, setRunning] = useState<Set<string>>(new Set());
+  const [settingUp, setSettingUp] = useState<Set<string>>(new Set());
+  const [needsLocate, setNeedsLocate] = useState<Set<string>>(new Set());
   const [updates, setUpdates] = useState<Record<string, UpdateInfo>>({});
   const remoteByGame = useRef(new Map<string, string>());
   /** Save folder of each running game, synced to the cloud when it exits. */
@@ -150,6 +159,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     void refreshInstalled();
     void invoke<Progress[]>("games_jobs").then((list) => setJobs(Object.fromEntries(list.map((p) => [p.gameId, p]))));
     void invoke<string[]>("games_running").then((ids) => setRunning(new Set(ids)));
+    void invoke<string[]>("games_setups").then((ids) => setSettingUp(new Set(ids)));
     const unlisten = [
       listen<Progress>("install://progress", (e) => {
         setJobs((j) => ({ ...j, [e.payload.gameId]: e.payload }));
@@ -168,6 +178,23 @@ export function GamesProvider({ children }: { children: ReactNode }) {
           delete next[e.payload.gameId];
           return next;
         });
+      }),
+      listen<{ gameId: string; phase: "running" | "done" | "locate" | "error"; error: string | null }>("game://setup", (e) => {
+        const { gameId, phase, error } = e.payload;
+        setSettingUp((s) => {
+          const n = new Set(s);
+          if (phase === "running") n.add(gameId);
+          else n.delete(gameId);
+          return n;
+        });
+        setNeedsLocate((s) => {
+          const n = new Set(s);
+          if (phase === "locate") n.add(gameId);
+          else n.delete(gameId);
+          return n;
+        });
+        if (phase === "done") void refreshInstalled();
+        if (phase === "error") toast({ kind: "error", title: i18n.t("play.setupFailed"), body: error ?? undefined });
       }),
       listen<GameRun>("game://started", (e) => {
         setRunning((r) => new Set(r).add(e.payload.gameId));
@@ -315,9 +342,24 @@ export function GamesProvider({ children }: { children: ReactNode }) {
       installed,
       jobs,
       running,
+      settingUp,
+      needsLocate,
       updates,
       install,
       checkUpdates,
+      locate: async (gameId) => {
+        const { open } = await import("@tauri-apps/plugin-dialog");
+        const path = await open({ multiple: false, directory: false, filters: [{ name: i18n.t("play.gameProgram"), extensions: ["exe"] }] });
+        if (typeof path !== "string") return false;
+        await invoke("games_set_executable", { gameId, path });
+        setNeedsLocate((s) => {
+          const n = new Set(s);
+          n.delete(gameId);
+          return n;
+        });
+        await refreshInstalled();
+        return true;
+      },
       launch: async (gameId) => {
         const lib = qc.getQueryData<LibraryItem[]>(["library"]);
         const savePath = lib?.find((l) => l.gameId === gameId)?.cloudSavePath ?? null;
@@ -352,7 +394,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
         });
       },
     }),
-    [supported, installed, jobs, running, updates, install, checkUpdates, refreshInstalled, qc, signedIn],
+    [supported, installed, jobs, running, settingUp, needsLocate, updates, install, checkUpdates, refreshInstalled, qc, signedIn],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

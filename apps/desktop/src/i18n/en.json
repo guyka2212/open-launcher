@@ -319,7 +319,13 @@
     "retry": "Try again",
     "update": "Update to v{{version}}",
     "runInstaller": "Run installer",
-    "noBuild": "No build for your system"
+    "noBuild": "No build for your system",
+    "settingUp": "Running setup…",
+    "setUpAndPlay": "Set up & play",
+    "setupFailed": "The game's setup didn't finish",
+    "locate": "Locate game",
+    "locateHint": "Setup finished, but the launcher couldn't find the game. Pick the game's .exe file.",
+    "gameProgram": "Game program"
   },
   "downloads": {
     "empty": "No downloads",

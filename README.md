@@ -8,7 +8,17 @@
 
 <p align="center"><img src="apps/website/assets/shot-store.png" alt="Open Launcher store" width="820"></p>
 
-> Work in progress. Phases 1-2 are done: database, API with GitHub login, and the desktop store (home, search with filters, game pages, developer pages). See [PLAN.md](PLAN.md) for the roadmap.
+## Features
+
+- **Store:** featured carousel, new releases, coming soon with countdowns, popular this week, top rated, instant search with filters, game pages with screenshots, trailer, system requirements, reviews, news and changelog.
+- **Publishing:** any GitHub account can publish. Paste a GitHub release link, pick the file for each OS, upload a cover, header and screenshots, set a release date. Downloads stay locked until release day.
+- **Library:** install, play, update, verify and uninstall games; play time tracking (works offline); favorites, hidden games and collections you can share with a code.
+- **Downloads:** pause and resume, SHA-256 verification, safe extraction of `.zip` and `.tar.gz`, automatic or per-game updates.
+- **Community:** friends with "now playing", activity feed, profiles, reviews with helpful votes and developer replies, notifications.
+- **Creators:** dashboard with daily stats (views, downloads, wishlists, play time), news posts to followers, patch notes.
+- **Moderation:** reports, hiding games and reviews, bans, featured order, audit log.
+- **Launcher:** tray icon, start at login, choose the games folder, self-update from GitHub Releases, English and Hebrew (right-to-left).
+- **Android app:** store, library, friends, and "Install on my PC" to start a download on your computer from your phone.
 
 ## Repository layout
 
@@ -16,7 +26,7 @@
 |---|---|
 | `apps/api` | Hono API, deployed on Vercel (a Cloudflare Workers entry also exists). The only thing that talks to Turso. |
 | `apps/website` | Static website, deployed to GitHub Pages |
-| `apps/desktop` | Tauri 2 desktop app (Android target planned) |
+| `apps/desktop` | Tauri 2 app for Windows, macOS, Linux and Android |
 | `packages/shared` | zod schemas, constants, GitHub-link parsing, shared helpers |
 | `packages/db` | Drizzle schema, SQL migrations (incl. FTS5 search), seed |
 
@@ -101,6 +111,8 @@ Project environment variables (Production):
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub OAuth App |
 | `PUBLIC_API_URL` | The deployment URL, e.g. `https://open-launcher-api.vercel.app` |
 | `ALLOWED_ORIGINS` | `tauri://localhost,http://tauri.localhost,https://tauri.localhost` |
+| `ADMIN_GITHUB_LOGINS` | Comma-separated GitHub logins that become moderators when they sign in, e.g. `your-login` |
+| `GITHUB_API_TOKEN` | Optional. A GitHub token for reading releases; without it the OAuth app credentials are used (5,000 requests/hour) |
 | `ENABLE_EXPERIMENTAL_COREPACK` | `1` (so Vercel uses the pnpm version from `package.json`) |
 
 Deploy from your machine (after `npx vercel login` and `npx vercel link` in `apps/api`):
@@ -113,7 +125,7 @@ Add `<PUBLIC_API_URL>/v1/auth/github/callback` as a Redirect URI on the GitHub O
 
 ### Installers (GitHub Releases)
 
-`.github/workflows/release.yml` builds Windows (`.exe`, `.msi`), macOS (universal `.dmg`) and Linux (`.AppImage`, `.deb`, `.rpm`) installers and publishes a release. Set the repository variable `API_URL` (the production API URL), bump `version` in `apps/desktop/src-tauri/tauri.conf.json`, then push a matching tag:
+`.github/workflows/release.yml` builds Windows (`.exe`, `.msi`), macOS (universal `.dmg`), Linux (`.AppImage`, `.deb`, `.rpm`) and Android (`.apk`) builds and publishes a release. Set the repository variable `API_URL` (the production API URL), bump `version` in `apps/desktop/src-tauri/tauri.conf.json`, then push a matching tag:
 
 ```powershell
 git tag v0.1.0
@@ -122,16 +134,27 @@ git push origin v0.1.0
 
 Builds aren't code-signed yet, so Windows SmartScreen and macOS Gatekeeper warn on first launch.
 
+Optional repository secrets:
+
+| Secret | What it enables |
+|---|---|
+| `TAURI_SIGNING_PRIVATE_KEY` | Self-update. Generate a key pair with `pnpm --filter @open-launcher/desktop tauri signer generate -w ~/.tauri/open-launcher-updater.key -p ""`, put the public key in `tauri.conf.json` (`plugins.updater.pubkey`) and the private key file's contents in this secret. Keep a backup: without the same key, installed launchers can't update. |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` | A stable signing key for the APK, so new versions install over old ones. Without them each APK gets a temporary key. |
+
 ### Website (GitHub Pages)
 
 `.github/workflows/pages.yml` publishes `apps/website` on every push to `main` that touches it. Its download buttons read the latest GitHub release.
 
 ## How sign-in works
 
-1. The launcher generates a PKCE verifier, opens the browser at `/v1/auth/github/start?code_challenge=…&redirect_port=<local port>` (Android uses `redirect_app=android`).
-2. After GitHub login the API redirects to `http://127.0.0.1:<port>/callback?code=…` (or `openlauncher://auth?code=…`).
-3. The app exchanges the one-time code plus verifier at `POST /v1/auth/token` for a 15-minute access token and a 30-day refresh token, stored in the OS keychain.
+1. The launcher generates a PKCE verifier, listens on a random local port and opens the browser at `/v1/auth/github/start?code_challenge=…&redirect_port=<port>`.
+2. After GitHub login the API redirects to `http://127.0.0.1:<port>/callback?code=…`.
+3. The app exchanges the one-time code plus verifier at `POST /v1/auth/token` for a 15-minute access token and a 30-day refresh token, stored in the OS keychain (on Android, in the app's private storage).
 4. `POST /v1/auth/refresh` rotates the refresh token. Reusing an old one revokes every token from that login.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
 
 ## License
 

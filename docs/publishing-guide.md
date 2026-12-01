@@ -2,7 +2,7 @@
 
 Open Launcher installs your game straight from a **GitHub release**. To publish, you make a release with your builds and paste its link into Open Launcher.
 
-> The publish form arrives in the next Open Launcher update. Set up your release like this now and it will work then.
+In short: **Profile menu → Publish a game**, create a draft, fill in the store page, upload images, add a version from your GitHub release, then click **Publish**.
 
 ## 1. Name your files so the OS is obvious
 
@@ -28,7 +28,9 @@ You can fix any wrong match in the publish form, so these names are a convenienc
 
 Open Launcher records each file's name, size and download link. When GitHub provides a SHA-256 checksum, Open Launcher records that too, and the launcher verifies every download against it.
 
-## 3. Paste the link
+## 3. Add the version in Open Launcher
+
+Open your game in the **Creator dashboard**, go to **Versions** and paste the link:
 
 Either link works:
 
@@ -48,3 +50,29 @@ Files in a published GitHub release are public, even if your Open Launcher page 
 ## Updates
 
 To ship an update, publish a new GitHub release and add it as a new version, with patch notes, on your game's dashboard. Players' launchers check for updates on startup.
+
+## The store page
+
+Before you can publish, the checklist on the right needs:
+
+- a short description (shown on store cards and in search)
+- a cover image (portrait, 600 × 900 recommended)
+- a header image (wide, 1920 × 620 recommended)
+- at least 3 screenshots (1920 × 1080 recommended)
+- a version from GitHub
+
+Images are resized and compressed for you. You can also add a full description (Markdown), tags (up to 20, 5 of them your own), a YouTube trailer, links, languages and system requirements.
+
+**Publish** lists the game in the store. **Publish as unlisted** makes it reachable only by link. **Back to draft** takes it down again.
+
+## Release dates
+
+Set a future release date to show a countdown on your page. Players can wishlist the game, and they get a notification when it comes out. The server won't hand out download links before that moment.
+
+## News and stats
+
+Post announcements from the **News** tab; everyone who follows the game gets a notification. The **Stats** tab shows daily page views, downloads, wishlists, followers and play time.
+
+## Android games
+
+Attach an `.apk` to the release and pick **Android** as its platform. Players on the Open Launcher Android app install it through Android's installer.
